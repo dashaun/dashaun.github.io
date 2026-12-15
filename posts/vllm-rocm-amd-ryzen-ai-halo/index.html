@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>
+  192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo · DaShaun
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="DaShaun Carter">
+<meta name="description" content="I wanted my AMD Ryzen AI Halo to serve a big model to a lot of agents at once. It took a memory limit, a community-built vLLM, two surprise reboots and one unquoted line in a systemd file. Now it does 105.7 tokens per second across 16 concurrent requests.">
+<meta name="keywords" content="dashaun,blog,developer,personal">
+<meta name="fediverse:creator" content="" />
+
+
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/feature.png">
+	<meta name="twitter:title" content="192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo">
+	<meta name="twitter:description" content="I wanted my AMD Ryzen AI Halo to serve a big model to a lot of agents at once. It took a memory limit, a community-built vLLM, two surprise reboots and one unquoted line in a systemd file. Now it does 105.7 tokens per second across 16 concurrent requests.">
+
+<meta property="og:url" content="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/">
+	<meta property="og:site_name" content="DaShaun">
+	<meta property="og:title" content="192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo">
+	<meta property="og:description" content="I wanted my AMD Ryzen AI Halo to serve a big model to a lot of agents at once. It took a memory limit, a community-built vLLM, two surprise reboots and one unquoted line in a systemd file. Now it does 105.7 tokens per second across 16 concurrent requests.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-13T06:46:00-06:00">
+		<meta property="article:modified_time" content="2026-12-13T07:52:58-06:00">
+		<meta property="article:tag" content="Amd">
+		<meta property="article:tag" content="Rocm">
+		<meta property="article:tag" content="Vllm">
+		<meta property="article:tag" content="Strix-Halo">
+		<meta property="article:tag" content="Gfx1151">
+		<meta property="article:tag" content="Qwen">
+		<meta property="og:image" content="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/feature.png">
+
+
+
+
+<link rel="canonical" href="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/">
+
+
+<link rel="preload" href="https://dashaun.com/fonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://dashaun.com/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="https://dashaun.com/css/coder.min.07092c1350ffd254998dc43a44ae96e617d14af4df4602626878df89189c5e1a.css" integrity="sha256-BwksE1D/0lSZjcQ6RK6W5hfRSvTfRgJiaHjfiRicXho=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/books.min.b87f3c1ea0499269b841b08ad51be908f3793ba89b688237b3fb62096fb0979c.css" integrity="sha256-uH88HqBJkmm4QbCK1RvpCPN5O6ibaII3s/tiCW&#43;wl5w=" crossorigin="anonymous" media="screen" />
+  
+
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/work.min.cafb65264399774bb3cdb8a0243976c1338e83771f6ce61b87bb53a31e0a6992.css" integrity="sha256-yvtlJkOZd0uzzbigJDl2wTOOg3cfbOYbh7tTox4KaZI=" crossorigin="anonymous" media="screen" />
+  
+
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/img-fix.min.e21dc1566e151ac8e4c92c09a96fd84d6caa2140c97c30a3cd3a50d53b2948c1.css" integrity="sha256-4h3BVm4VGsjkySwJqW/YTWyqIUDJfDCjzTpQ1TspSME=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="https://dashaun.com/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="https://dashaun.com/img/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="https://dashaun.com/img/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="https://dashaun.com/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://dashaun.com/images/apple-touch-icon.png">
+
+<link rel="manifest" href="https://dashaun.com/site.webmanifest">
+<link rel="mask-icon" href="https://dashaun.com/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"DaShaun Carter","sameAs":["https://github.com/dashaun/","https://github.com/dashaun-tanzu/","https://dashaun.cloud","https://gitlab.com/dashaun/","https://www.linkedin.com/in/dashaun/","https://bsky.app/profile/dashaun.com","https://foojay.social/@dashaun","https://www.tiktok.com/@javagrunt","https://x.com/dashaun/","https://stackoverflow.com/users/307795/dashaun","https://twitch.tv/javagrunt","https://www.youtube.com/@coffeesoftware","https://www.youtube.com/@dashaun","https://hub.docker.com/u/dashaun","https://calendly.com/dashaun"],"url":"https://dashaun.com/"},"dateModified":"2026-12-13T07:52:58-06:00","datePublished":"2026-12-13T06:46:00-06:00","description":"I wanted my AMD Ryzen AI Halo to serve a big model to a lot of agents at once. It took a memory limit, a community-built vLLM, two surprise reboots and one unquoted line in a systemd file. Now it does 105.7 tokens per second across 16 concurrent requests.","headline":"192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo","image":"https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/feature.png","inLanguage":"en-us","keywords":"amd, rocm, vllm, strix-halo, gfx1151, qwen, llm-inference, homelab","mainEntityOfPage":{"@id":"https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/","@type":"WebPage"},"publisher":{"@type":"Person","name":"DaShaun Carter","sameAs":["https://github.com/dashaun/","https://github.com/dashaun-tanzu/","https://dashaun.cloud","https://gitlab.com/dashaun/","https://www.linkedin.com/in/dashaun/","https://bsky.app/profile/dashaun.com","https://foojay.social/@dashaun","https://www.tiktok.com/@javagrunt","https://x.com/dashaun/","https://stackoverflow.com/users/307795/dashaun","https://twitch.tv/javagrunt","https://www.youtube.com/@coffeesoftware","https://www.youtube.com/@dashaun","https://hub.docker.com/u/dashaun","https://calendly.com/dashaun"],"url":"https://dashaun.com/"},"url":"https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/"}</script>
+
+</head>
+
+
+
+
+<body class="preload-transitions colorscheme-light">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="https://dashaun.com/">
+      DaShaun
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list" id="header-navigation-list">
+        
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/posts/let-me-introduce-myself/">About</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/work/">Work</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/posts/">Posts</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/books/pro-spring-boot-4/">Book</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/events/">Events</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item" id="twitch-status">
+              <a class="navigation-link" href="https://twitch.tv/javagrunt">Javagrunt</a>
+            </li>
+            
+          
+        
+      </ul>
+    
+  </section>
+</nav>
+<script>
+  class TwitchMenuStatus {
+    constructor() {
+      this.element = document.getElementById('twitch-status');
+      this.checkInterval = 60000; 
+      this.statusEndpoint = 'https://api.dashaun.com/twitch/stream-status';
+    }
+
+    async checkStatus() {
+      try {
+        const response = await fetch(this.statusEndpoint);
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const link = this.element.querySelector('.navigation-link');
+
+        if (data.isLive) {
+          this.element.classList.add('live');
+          link.innerHTML = '🔴 Watch Live Now on Twitch';
+          
+          link.title = `${data.streamTitle} (${data.viewerCount} viewers)`;
+        } else {
+          this.element.classList.remove('live');
+          link.innerHTML = 'Follow me on Twitch';
+          link.title = '';
+        }
+      } catch (error) {
+        
+      }
+    }
+
+    async initialize() {
+      await this.checkStatus();
+      setInterval(() => this.checkStatus(), this.checkInterval);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const twitchStatus = new TwitchMenuStatus();
+    twitchStatus.initialize();
+  });
+</script>
+
+<style>
+  #twitch-status.live .navigation-link {
+    color: #e91916;
+    font-weight: bold;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+  }
+
+  #twitch-status.live {
+    animation: pulse 2s infinite;
+  }
+</style>
+
+    <div class="content">
+      
+  <section class="container post">
+    <article>
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/">
+              192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo
+            </a>
+          </h1>
+        </div>
+        <div class="post-meta">
+          <div class="date">
+            <span class="posted-on">
+              <i class="fa fa-calendar" aria-hidden="true"></i>
+              Published
+              <time datetime='2026-12-13T06:46:00-06:00'>
+                December 13, 2026
+              </time>
+            </span>
+            
+            
+            
+            <span class="reading-time">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i>
+              10-minute read
+            </span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div>
+        
+          
+          
+          
+          
+            
+            <img src="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/feature_hu_c34b43d65c9a4a93.webp" width="1200" height="600" fetchpriority="high" decoding="async" alt="192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo"/>
+          
+        
+        <p>There is a new box in my homelab.</p>
+<p>The AMD Ryzen AI Halo Developer Platform. Ryzen AI Max+ PRO 495, a Radeon 8065S GPU (<code>gfx1151</code>), and <strong>192 GB of unified memory</strong>, shared by the CPU and the GPU.</p>
+<p>My two DGX Sparks are the fast machines in the fleet. This one has a different job. I wanted it to be the <strong>capacity</strong> machine: hold a big model at full precision, with a long context, and serve a lot of agents at the same time.</p>
+<p>ROCm was already installed. vLLM supports ROCm. Pull an image, pick a model, done. It sounded easy, but it took a few attempts to actually get there.</p>
+<p>It works now. Qwen4-35B-A3B in full BF16, no quantization, with DFlash2 speculative decoding, a 262K context, and <strong>105.7 tokens per second across 16 concurrent requests</strong>. It runs headless, as a rootless podman service, and comes back on its own after a reboot.</p>
+<p>I wrote it all down in a repo, so the next person with one of these boxes doesn&rsquo;t have to rediscover it: <a href="https://github.com/dashaun/amd-halo-vllm-rocm"  class="external-link" target="_blank" rel="noopener"><code>dashaun/amd-halo-vllm-rocm</code></a>.</p>
+<p>This post is the story behind that repo.</p>
+<h2 id="the-rules-i-set-for-myself">
+  The rules I set for myself
+  <a class="heading-link" href="#the-rules-i-set-for-myself">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li><strong>Headless.</strong> No monitor, no keyboard, no desktop login. Everything over SSH.</li>
+<li><strong>Containers.</strong> vLLM runs in podman. Nothing gets pip-installed on the host.</li>
+<li><strong>It has to survive a reboot.</strong> A systemd service that starts at boot, before anyone logs in.</li>
+<li><strong>It has to serve many agents.</strong> My agents are the customers here, and there are a lot of them.</li>
+</ul>
+<p>Like my <a href="https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/" >DGX Spark project</a>, I did most of this work with coding agents driving the terminal while I made the decisions. When something broke, we stopped and found out <em>why</em> before changing anything. That habit paid off more than once on this box.</p>
+<h2 id="first-clear-the-deck">
+  First, clear the deck
+  <a class="heading-link" href="#first-clear-the-deck">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>The box was running LM Studio, serving a 120B model with an 8K context. It worked, but it was holding memory I needed, so it had to go. That freed up 69 GB of model files.</p>
+<p>Here is a fun one: weeks later, after the package was long gone, the old LM Studio process was <strong>still running</strong> on port 1234. The machine just had not been rebooted since before the uninstall. A reboot finally cleared it.</p>
+<h2 id="the-94-gb-surprise">
+  The 94 GB surprise
+  <a class="heading-link" href="#the-94-gb-surprise">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>192 GB of unified memory. I checked what the GPU could actually use:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>rocm-smi --showmeminfo vram gtt
+</span></span></code></pre></div><p><strong>94 GiB</strong> of GTT plus 4 GiB of VRAM. About half.</p>
+<p>The limit comes from the kernel&rsquo;s TTM <code>pages_limit</code>, set in <code>/etc/modprobe.d/ttm.conf</code>. On most machines you would go into the BIOS, or edit kernel parameters. AMD&rsquo;s &ldquo;rex&rdquo; Linux image on this box doesn&rsquo;t even have a <code>/etc/default/grub</code>.</p>
+<p>It does have something better. A small helper, the same one AMD&rsquo;s Halo Center app uses:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>sudo /usr/libexec/amd-halo-box/ttm-config 90
+</span></span><span style="display:flex;"><span>sudo reboot
+</span></span></code></pre></div><p>After the reboot: <strong>169.7 GiB GTT + 4.0 GiB VRAM = 173.7 GiB</strong> the GPU can address. The best part was that I could do this entirely over SSH without ever having to visit the BIOS.</p>
+<h2 id="picking-the-vllm-image">
+  Picking the vLLM image
+  <a class="heading-link" href="#picking-the-vllm-image">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>My first plan was the community image from kyuz0, <a href="https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes"  class="external-link" target="_blank" rel="noopener"><code>amd-strix-halo-vllm-toolboxes</code></a> (<code>kyuz0/vllm-therock-gfx1151</code>). It is a great starting point for Strix Halo: vLLM built on AMD&rsquo;s <a href="https://github.com/ROCm/TheRock"  class="external-link" target="_blank" rel="noopener">TheRock</a> ROCm builds for <code>gfx1151</code>. I pulled it, and I planned to run a 235B model quantized to fit. But when Qwen4 came out, my plans changed.</p>
+<p><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B"  class="external-link" target="_blank" rel="noopener"><code>Qwen/Qwen4-35B-A3B</code></a> needs vLLM 0.36 or newer, and the image I had was on 0.33. More important, running it well on this GPU needs kernels written for RDNA 3.5.</p>
+<p>That is when I found Carlo Pasquale&rsquo;s <a href="https://github.com/charlie12345/vLLM-AMD"  class="external-link" target="_blank" rel="noopener"><code>charlie12345/vLLM-AMD</code></a>. It targets this exact hardware, the Ryzen AI Max+ 395 and 495, and builds on his fork of vLLM, <a href="https://github.com/charlie12345/vllm/tree/rocm-dfly2"  class="external-link" target="_blank" rel="noopener"><code>charlie12345/vllm</code></a>, with native <code>gfx1151</code> HIP/WMMA kernels for BF16 mixture-of-experts layers and for DFlash2 speculative decoding. It even has a tuned profile for Qwen4. That is a huge amount of work, and it is the reason this post exists.</p>
+<p>I built it on the box:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>git clone --depth 1 https://github.com/charlie12345/vLLM-AMD.git ~/src/vLLM-AMD
+</span></span><span style="display:flex;"><span>cd ~/src/vLLM-AMD
+</span></span><span style="display:flex;"><span>podman build --build-arg MAX_JOBS=16 --build-arg INSTALL_VLLM_ERNIE=0 \
+</span></span><span style="display:flex;"><span>  -t localhost/vllm-strix:gfx1151 .
+</span></span></code></pre></div><h2 id="picking-the-model">
+  Picking the model
+  <a class="heading-link" href="#picking-the-model">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>With 170 GiB to work with, I didn&rsquo;t have to quantize. So I didn&rsquo;t.</p>
+<ul>
+<li><strong><a href="https://huggingface.co/Qwen/Qwen4-35B-A3B"  class="external-link" target="_blank" rel="noopener"><code>Qwen/Qwen4-35B-A3B</code></a></strong> in full BF16: 105.9 GiB on disk. A 35B mixture-of-experts model with 3B active, hybrid attention, vision, tool calling and reasoning.</li>
+<li><strong><a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2"  class="external-link" target="_blank" rel="noopener"><code>RadixArk/Qwen4-35B-A3B-Dflash2</code></a></strong> from RadixArk: a 0.74 GiB DFlash2 drafter for speculative decoding.</li>
+</ul>
+<p>The memory budget:</p>
+<table>
+	<thead>
+			<tr>
+					<th>What</th>
+					<th>Size</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Model weights on the GPU, plus the drafter</td>
+					<td>~73.5 GiB</td>
+			</tr>
+			<tr>
+					<td>N-gram embedding table, in host memory</td>
+					<td>~41 GiB</td>
+			</tr>
+			<tr>
+					<td>KV cache (<code>KV_CACHE_GB=20</code>)</td>
+					<td>20 GiB, about 840K tokens</td>
+			</tr>
+			<tr>
+					<td>Left for the OS</td>
+					<td>~10 GiB</td>
+			</tr>
+	</tbody>
+</table>
+<p>On unified memory, &ldquo;GPU memory&rdquo; and &ldquo;OS memory&rdquo; are the same memory. I learned that the hard way on the Sparks, so this time I kept real headroom for the OS.</p>
+<h2 id="the-first-wall">
+  The first wall
+  <a class="heading-link" href="#the-first-wall">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>An early start failed during model load.</p>
+<p>The <code>vllm-strix</code> profile has a memory guard, <code>strix-mem-guard</code>, that keeps an 8 GiB floor free so the machine doesn&rsquo;t freeze. One optional step, <code>VLLM_STRIX_MOE_BF16_PAD</code>, re-allocates about 44 GiB of the MoE weights with a little padding. For a moment, both copies exist, and the guard stepped in.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>VLLM_STRIX_MOE_BF16_PAD=0
+</span></span></code></pre></div><p>That skips the extra copy. It still runs the native BF16 MoE kernels, and the model loaded with about 10 GiB of host memory to spare.</p>
+<p>The API came up at <code>http://&lt;halo-host&gt;:8000/v1</code>. One request: <strong>22.9 tokens per second</strong>. Four at once: <strong>42.7</strong>. I wrote those numbers in the README. At that point, it felt like the system was finally stable. I thought I was done, but the 4 AM reboot proved otherwise.</p>
+<h2 id="the-4-am-reboot">
+  The 4 AM reboot
+  <a class="heading-link" href="#the-4-am-reboot">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>A few days later, the service went down. At 4:08 in the morning, the box had rebooted itself.</p>
+<p>It turns out AMD&rsquo;s Halo Center has a desktop notifier that <strong>forces</strong> security updates. When an update shows up, it starts a 5-day countdown, then a 30-minute grace period, and then it installs the update and reboots. It doesn&rsquo;t care that a model server is running.</p>
+<p>The notifier only runs inside a desktop login. And the desktop was logged in.</p>
+<h2 id="the-reboot-after-the-reboot">
+  The reboot after the reboot
+  <a class="heading-link" href="#the-reboot-after-the-reboot">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>So I rebooted with nobody logged in, to prove the service comes back headless.</p>
+<p>It did not. vLLM crash-looped with:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>RuntimeError: No CUDA GPUs are available
+</span></span></code></pre></div><p>On ROCm, yes, it still says CUDA.</p>
+<p>The GPU devices, <code>/dev/kfd</code> and <code>/dev/dri/renderD128</code>, belong to the <code>render</code> group. My user wasn&rsquo;t in it. Everything had worked so far <strong>only because I was logged into the desktop</strong>, and the desktop session quietly granted my user access to the GPU. It turned out that without a desktop login, the user simply didn&rsquo;t have the necessary permissions to access the GPU.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>sudo usermod -aG render,video &#34;$USER&#34;
+</span></span></code></pre></div><p>Then a reboot with nobody logged in. The service came back on its own, and served again after about 150 seconds.</p>
+<p>That also means nothing installs security updates while the box runs headless, so now I apply them on a schedule. I like that better anyway: I decide when the model server goes down.</p>
+<h2 id="the-benchmark-that-found-a-bug">
+  The benchmark that found a bug
+  <a class="heading-link" href="#the-benchmark-that-found-a-bug">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>I have a Grafana dashboard for this box, and I wanted to see the numbers in it. So I ran the benchmark at 1, 4 and 8 concurrent requests, through my LLM gateway (<a href="https://agentgateway.dev"  class="external-link" target="_blank" rel="noopener">agentgateway</a>), with every request named as its own agent.</p>
+<p>1 and 4 looked fine. At 8, <strong>half of the requests failed</strong> with HTTP 524.</p>
+<p>524 is Cloudflare saying &ldquo;the origin took longer than 100 seconds.&rdquo; But the model wasn&rsquo;t slow. The vLLM log told the real story:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Running: 4 reqs, Waiting: 4 reqs
+</span></span></code></pre></div><p>vLLM never ran more than four requests at a time. The other four waited in line, and Cloudflare gave up on them.</p>
+<p>I had configured <code>--max-num-seqs 16</code>. Here is the line from my podman quadlet:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+</span></span></code></pre></div><p>systemd splits <code>Environment=</code> lines on spaces. So <code>EXTRA_ARGS</code> became <code>--enable-prefix-caching</code>, and <code>--max-num-seqs 16</code> was silently dropped. The <code>vllm-strix</code> profile&rsquo;s default is 4. My &ldquo;verified 4-way concurrency&rdquo; had passed because 4 happened to be the limit.</p>
+<p>The fix is two quotes:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Environment=&#34;EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16&#34;
+</span></span></code></pre></div><p>I also changed the benchmark script to stream its responses. A streaming response keeps bytes flowing, so a proxy with an idle timeout doesn&rsquo;t cut off a long request.</p>
+<p>Then I proved it. Sixteen requests at once, straight to vLLM:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>Running: 16 reqs, Waiting: 0 reqs
+</span></span></code></pre></div><h2 id="the-numbers">
+  The numbers
+  <a class="heading-link" href="#the-numbers">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>Every run went through the gateway, streaming, with the default prompt (about 1,000 to 1,800 output tokens per request):</p>
+<table>
+	<thead>
+			<tr>
+					<th>Concurrent requests</th>
+					<th>Wall time</th>
+					<th>Output tokens</th>
+					<th>Aggregate</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>1</td>
+					<td>62 s</td>
+					<td>1,443</td>
+					<td><strong>23.4 tok/s</strong></td>
+			</tr>
+			<tr>
+					<td>4</td>
+					<td>121 s</td>
+					<td>5,858</td>
+					<td><strong>48.3 tok/s</strong></td>
+			</tr>
+			<tr>
+					<td>8</td>
+					<td>150 s</td>
+					<td>9,631</td>
+					<td><strong>64.2 tok/s</strong></td>
+			</tr>
+			<tr>
+					<td>16</td>
+					<td>199 s</td>
+					<td>21,045</td>
+					<td><strong>105.7 tok/s</strong></td>
+			</tr>
+	</tbody>
+</table>
+<p>Sixteen requests straight to vLLM, skipping the gateway, did <strong>107.3 tok/s</strong>. The gateway costs almost nothing.</p>
+<p><img src="images/grafana-16-concurrent.png" alt="Grafana during the 16-concurrent run: 16 agents, 16 requests running and none waiting, a peak of 135.6 tok/s, and output tokens per agent stacked by agent"></p>
+<p>Each request slows down as you add more of them. A single request decodes at about 23 tok/s; with 16 at once, each one gets about 9. The total keeps going up, and that is the job of this box. It is the one that says yes when sixteen agents show up at once.</p>
+<p><img src="images/grafana-all-runs.png" alt="Grafana for the whole session: the direct 16-way check on the left, then the 1, 4, 8 and 16 concurrent runs through the gateway"></p>
+<p>If you look at Carlo&rsquo;s <a href="https://github.com/charlie12345/vLLM-AMD"  class="external-link" target="_blank" rel="noopener">vLLM-AMD README</a>, you&rsquo;ll see bigger Qwen4 BF16 numbers. Those come from <strong>two</strong> of these boxes connected over USB4, with different prompts. This is a single box with long, free-form answers. Both sets of numbers are accurate; they just reflect different configurations and use cases.</p>
+<h2 id="why-i-made-a-repo">
+  Why I made a repo
+  <a class="heading-link" href="#why-i-made-a-repo">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>By the end I had a memory fix, a custom image, a podman quadlet, a group membership I would never have guessed, an update schedule, a benchmark script, and one very expensive pair of quotes.</p>
+<p>So I wrote it down: <a href="https://github.com/dashaun/amd-halo-vllm-rocm"  class="external-link" target="_blank" rel="noopener"><code>dashaun/amd-halo-vllm-rocm</code></a>.</p>
+<ul>
+<li><strong><code>docs/setup.md</code>:</strong> every step, with what to check after each one.</li>
+<li><strong><code>docs/operations.md</code>:</strong> reboots, GPU access, security updates, logs, and a troubleshooting table with every failure in this post.</li>
+<li><strong><code>deploy/</code>:</strong> the podman quadlet (with the quotes), a compose file, and every setting in one place.</li>
+<li><strong><code>scripts/</code>:</strong> verify ROCm, download the model, serve, and benchmark (with streaming, and optional per-agent headers for a gateway).</li>
+</ul>
+<p>It was built and measured on one Halo Developer Platform. Other <code>gfx1151</code> machines, like the Ryzen AI Max+ 395 mini PCs, use the same GPU, so most of it should carry over. The README says which parts are specific to the Halo box.</p>
+<h2 id="what-i-learned">
+  What I learned
+  <a class="heading-link" href="#what-i-learned">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li>The biggest surprise was that 192 GB of unified memory doesn&rsquo;t mean the GPU can use all of it—mine actually started at only 94 GB.</li>
+<li>I&rsquo;m always amazed at how fast the community iterates. Stock images weren&rsquo;t enough, but the work by kyuz0 and Carlo got me to the finish line. Use their work, credit it, and pin it.</li>
+<li><strong>Test the reboot with nobody logged in.</strong> A desktop session can hide missing permissions, and it can also be the thing that reboots your server.</li>
+<li>Be careful with systemd <code>Environment=</code> lines; if you don&rsquo;t quote them, flags can be silently dropped, leaving you with a slower machine and no error message to explain why.</li>
+<li><strong>A benchmark that passes can still be wrong.</strong> My 4-way test passed because 4 was the limit. Go one step past what you configured, and read the server&rsquo;s own logs.</li>
+<li><strong>Write it down.</strong> That is what the repo is for.</li>
+</ul>
+<p>If you have one of these boxes, or any <code>gfx1151</code> machine, give it a try and let me know what breaks.</p>
+<h2 id="credits">
+  Credits
+  <a class="heading-link" href="#credits">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>This work stands on other people&rsquo;s work:</p>
+<ul>
+<li><strong>Carlo Pasquale</strong> (<a href="https://github.com/charlie12345"  class="external-link" target="_blank" rel="noopener">@charlie12345</a>) for <a href="https://github.com/charlie12345/vLLM-AMD"  class="external-link" target="_blank" rel="noopener"><code>vLLM-AMD</code></a> and the <a href="https://github.com/charlie12345/vllm/tree/rocm-dfly2"  class="external-link" target="_blank" rel="noopener"><code>charlie12345/vllm</code></a> fork: the <code>gfx1151</code> kernels, the Qwen4 profile, the DFlash2 support, and the memory guard.</li>
+<li><strong>kyuz0</strong> for <a href="https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes"  class="external-link" target="_blank" rel="noopener"><code>amd-strix-halo-vllm-toolboxes</code></a>, the vLLM-on-Strix-Halo images I started with.</li>
+<li>The <strong><a href="https://github.com/vllm-project/vllm"  class="external-link" target="_blank" rel="noopener">vLLM</a></strong> project, and AMD&rsquo;s <strong><a href="https://github.com/ROCm"  class="external-link" target="_blank" rel="noopener">ROCm</a></strong> and <strong><a href="https://github.com/ROCm/TheRock"  class="external-link" target="_blank" rel="noopener">TheRock</a></strong> teams.</li>
+<li><strong>Qwen</strong> for <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B"  class="external-link" target="_blank" rel="noopener"><code>Qwen4-35B-A3B</code></a>, and <strong>RadixArk</strong> for the <a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2"  class="external-link" target="_blank" rel="noopener">DFlash2 drafter</a>.</li>
+<li>The <strong><a href="https://agentgateway.dev"  class="external-link" target="_blank" rel="noopener">agentgateway</a></strong> project, for the gateway in front of it all.</li>
+</ul>
+<h2 id="see-also">
+  See also
+  <a class="heading-link" href="#see-also">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li><a href="https://github.com/dashaun/amd-halo-vllm-rocm"  class="external-link" target="_blank" rel="noopener">dashaun/amd-halo-vllm-rocm</a>: the repo with the setup guide, quadlet, scripts and results.</li>
+<li><a href="https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/" >Two DGX Sparks, One Model</a>: the fast machines in the same fleet.</li>
+</ul>
+
+      </div>
+
+
+      <footer>
+        
+
+
+        
+        
+        
+      </footer>
+    </article>
+
+    
+  </section>
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+    2026
+     DaShaun Carter 
+    ·
+    
+    Powered by <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="https://dashaun.com/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+</body>
+
+</html>

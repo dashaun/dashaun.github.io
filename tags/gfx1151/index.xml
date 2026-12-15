@@ -1,0 +1,286 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Gfx1151 on DaShaun</title>
+        <link>https://dashaun.com/tags/gfx1151/</link>
+        <description>Recent content in Gfx1151 on DaShaun</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor>
+        <webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster>
+        <lastBuildDate>Sun, 13 Dec 2026 06:46:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/gfx1151/index.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo</title>
+            <link>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</link>
+            <pubDate>Sun, 13 Dec 2026 06:46:00 -0600</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</guid>
+            <description>&lt;p&gt;There is a new box in my homelab.&lt;/p&gt;
+&lt;p&gt;The AMD Ryzen AI Halo Developer Platform. Ryzen AI Max+ PRO 495, a Radeon 8065S GPU (&lt;code&gt;gfx1151&lt;/code&gt;), and &lt;strong&gt;192 GB of unified memory&lt;/strong&gt;, shared by the CPU and the GPU.&lt;/p&gt;
+&lt;p&gt;My two DGX Sparks are the fast machines in the fleet. This one has a different job. I wanted it to be the &lt;strong&gt;capacity&lt;/strong&gt; machine: hold a big model at full precision, with a long context, and serve a lot of agents at the same time.&lt;/p&gt;
+&lt;p&gt;ROCm was already installed. vLLM supports ROCm. Pull an image, pick a model, done. It sounded easy, but it took a few attempts to actually get there.&lt;/p&gt;
+&lt;p&gt;It works now. Qwen4-35B-A3B in full BF16, no quantization, with DFlash2 speculative decoding, a 262K context, and &lt;strong&gt;105.7 tokens per second across 16 concurrent requests&lt;/strong&gt;. It runs headless, as a rootless podman service, and comes back on its own after a reboot.&lt;/p&gt;
+&lt;p&gt;I wrote it all down in a repo, so the next person with one of these boxes doesn&amp;rsquo;t have to rediscover it: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This post is the story behind that repo.&lt;/p&gt;
+&lt;h2 id=&#34;the-rules-i-set-for-myself&#34;&gt;
+  The rules I set for myself
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-rules-i-set-for-myself&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Headless.&lt;/strong&gt; No monitor, no keyboard, no desktop login. Everything over SSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Containers.&lt;/strong&gt; vLLM runs in podman. Nothing gets pip-installed on the host.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It has to survive a reboot.&lt;/strong&gt; A systemd service that starts at boot, before anyone logs in.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It has to serve many agents.&lt;/strong&gt; My agents are the customers here, and there are a lot of them.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Like my &lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;DGX Spark project&lt;/a&gt;, I did most of this work with coding agents driving the terminal while I made the decisions. When something broke, we stopped and found out &lt;em&gt;why&lt;/em&gt; before changing anything. That habit paid off more than once on this box.&lt;/p&gt;
+&lt;h2 id=&#34;first-clear-the-deck&#34;&gt;
+  First, clear the deck
+  &lt;a class=&#34;heading-link&#34; href=&#34;#first-clear-the-deck&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The box was running LM Studio, serving a 120B model with an 8K context. It worked, but it was holding memory I needed, so it had to go. That freed up 69 GB of model files.&lt;/p&gt;
+&lt;p&gt;Here is a fun one: weeks later, after the package was long gone, the old LM Studio process was &lt;strong&gt;still running&lt;/strong&gt; on port 1234. The machine just had not been rebooted since before the uninstall. A reboot finally cleared it.&lt;/p&gt;
+&lt;h2 id=&#34;the-94-gb-surprise&#34;&gt;
+  The 94 GB surprise
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-94-gb-surprise&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;192 GB of unified memory. I checked what the GPU could actually use:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;rocm-smi --showmeminfo vram gtt
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;94 GiB&lt;/strong&gt; of GTT plus 4 GiB of VRAM. About half.&lt;/p&gt;
+&lt;p&gt;The limit comes from the kernel&amp;rsquo;s TTM &lt;code&gt;pages_limit&lt;/code&gt;, set in &lt;code&gt;/etc/modprobe.d/ttm.conf&lt;/code&gt;. On most machines you would go into the BIOS, or edit kernel parameters. AMD&amp;rsquo;s &amp;ldquo;rex&amp;rdquo; Linux image on this box doesn&amp;rsquo;t even have a &lt;code&gt;/etc/default/grub&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;It does have something better. A small helper, the same one AMD&amp;rsquo;s Halo Center app uses:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo /usr/libexec/amd-halo-box/ttm-config 90
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo reboot
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;After the reboot: &lt;strong&gt;169.7 GiB GTT + 4.0 GiB VRAM = 173.7 GiB&lt;/strong&gt; the GPU can address. The best part was that I could do this entirely over SSH without ever having to visit the BIOS.&lt;/p&gt;
+&lt;h2 id=&#34;picking-the-vllm-image&#34;&gt;
+  Picking the vLLM image
+  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-vllm-image&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;My first plan was the community image from kyuz0, &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;kyuz0/vllm-therock-gfx1151&lt;/code&gt;). It is a great starting point for Strix Halo: vLLM built on AMD&amp;rsquo;s &lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt; ROCm builds for &lt;code&gt;gfx1151&lt;/code&gt;. I pulled it, and I planned to run a 235B model quantized to fit. But when Qwen4 came out, my plans changed.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt; needs vLLM 0.36 or newer, and the image I had was on 0.33. More important, running it well on this GPU needs kernels written for RDNA 3.5.&lt;/p&gt;
+&lt;p&gt;That is when I found Carlo Pasquale&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vLLM-AMD&lt;/code&gt;&lt;/a&gt;. It targets this exact hardware, the Ryzen AI Max+ 395 and 495, and builds on his fork of vLLM, &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt;, with native &lt;code&gt;gfx1151&lt;/code&gt; HIP/WMMA kernels for BF16 mixture-of-experts layers and for DFlash2 speculative decoding. It even has a tuned profile for Qwen4. That is a huge amount of work, and it is the reason this post exists.&lt;/p&gt;
+&lt;p&gt;I built it on the box:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone --depth 1 https://github.com/charlie12345/vLLM-AMD.git ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;cd ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;podman build --build-arg MAX_JOBS=16 --build-arg INSTALL_VLLM_ERNIE=0 \
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  -t localhost/vllm-strix:gfx1151 .
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;picking-the-model&#34;&gt;
+  Picking the model
+  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-model&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;With 170 GiB to work with, I didn&amp;rsquo;t have to quantize. So I didn&amp;rsquo;t.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; in full BF16: 105.9 GiB on disk. A 35B mixture-of-experts model with 3B active, hybrid attention, vision, tool calling and reasoning.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;RadixArk/Qwen4-35B-A3B-Dflash2&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; from RadixArk: a 0.74 GiB DFlash2 drafter for speculative decoding.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The memory budget:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;What&lt;/th&gt;
+					&lt;th&gt;Size&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Model weights on the GPU, plus the drafter&lt;/td&gt;
+					&lt;td&gt;~73.5 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;N-gram embedding table, in host memory&lt;/td&gt;
+					&lt;td&gt;~41 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;KV cache (&lt;code&gt;KV_CACHE_GB=20&lt;/code&gt;)&lt;/td&gt;
+					&lt;td&gt;20 GiB, about 840K tokens&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Left for the OS&lt;/td&gt;
+					&lt;td&gt;~10 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;On unified memory, &amp;ldquo;GPU memory&amp;rdquo; and &amp;ldquo;OS memory&amp;rdquo; are the same memory. I learned that the hard way on the Sparks, so this time I kept real headroom for the OS.&lt;/p&gt;
+&lt;h2 id=&#34;the-first-wall&#34;&gt;
+  The first wall
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-first-wall&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;An early start failed during model load.&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;vllm-strix&lt;/code&gt; profile has a memory guard, &lt;code&gt;strix-mem-guard&lt;/code&gt;, that keeps an 8 GiB floor free so the machine doesn&amp;rsquo;t freeze. One optional step, &lt;code&gt;VLLM_STRIX_MOE_BF16_PAD&lt;/code&gt;, re-allocates about 44 GiB of the MoE weights with a little padding. For a moment, both copies exist, and the guard stepped in.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;VLLM_STRIX_MOE_BF16_PAD=0
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;That skips the extra copy. It still runs the native BF16 MoE kernels, and the model loaded with about 10 GiB of host memory to spare.&lt;/p&gt;
+&lt;p&gt;The API came up at &lt;code&gt;http://&amp;lt;halo-host&amp;gt;:8000/v1&lt;/code&gt;. One request: &lt;strong&gt;22.9 tokens per second&lt;/strong&gt;. Four at once: &lt;strong&gt;42.7&lt;/strong&gt;. I wrote those numbers in the README. At that point, it felt like the system was finally stable. I thought I was done, but the 4 AM reboot proved otherwise.&lt;/p&gt;
+&lt;h2 id=&#34;the-4-am-reboot&#34;&gt;
+  The 4 AM reboot
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-4-am-reboot&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;A few days later, the service went down. At 4:08 in the morning, the box had rebooted itself.&lt;/p&gt;
+&lt;p&gt;It turns out AMD&amp;rsquo;s Halo Center has a desktop notifier that &lt;strong&gt;forces&lt;/strong&gt; security updates. When an update shows up, it starts a 5-day countdown, then a 30-minute grace period, and then it installs the update and reboots. It doesn&amp;rsquo;t care that a model server is running.&lt;/p&gt;
+&lt;p&gt;The notifier only runs inside a desktop login. And the desktop was logged in.&lt;/p&gt;
+&lt;h2 id=&#34;the-reboot-after-the-reboot&#34;&gt;
+  The reboot after the reboot
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-reboot-after-the-reboot&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;So I rebooted with nobody logged in, to prove the service comes back headless.&lt;/p&gt;
+&lt;p&gt;It did not. vLLM crash-looped with:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;RuntimeError: No CUDA GPUs are available
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;On ROCm, yes, it still says CUDA.&lt;/p&gt;
+&lt;p&gt;The GPU devices, &lt;code&gt;/dev/kfd&lt;/code&gt; and &lt;code&gt;/dev/dri/renderD128&lt;/code&gt;, belong to the &lt;code&gt;render&lt;/code&gt; group. My user wasn&amp;rsquo;t in it. Everything had worked so far &lt;strong&gt;only because I was logged into the desktop&lt;/strong&gt;, and the desktop session quietly granted my user access to the GPU. It turned out that without a desktop login, the user simply didn&amp;rsquo;t have the necessary permissions to access the GPU.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo usermod -aG render,video &amp;#34;$USER&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then a reboot with nobody logged in. The service came back on its own, and served again after about 150 seconds.&lt;/p&gt;
+&lt;p&gt;That also means nothing installs security updates while the box runs headless, so now I apply them on a schedule. I like that better anyway: I decide when the model server goes down.&lt;/p&gt;
+&lt;h2 id=&#34;the-benchmark-that-found-a-bug&#34;&gt;
+  The benchmark that found a bug
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-benchmark-that-found-a-bug&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I have a Grafana dashboard for this box, and I wanted to see the numbers in it. So I ran the benchmark at 1, 4 and 8 concurrent requests, through my LLM gateway (&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;), with every request named as its own agent.&lt;/p&gt;
+&lt;p&gt;1 and 4 looked fine. At 8, &lt;strong&gt;half of the requests failed&lt;/strong&gt; with HTTP 524.&lt;/p&gt;
+&lt;p&gt;524 is Cloudflare saying &amp;ldquo;the origin took longer than 100 seconds.&amp;rdquo; But the model wasn&amp;rsquo;t slow. The vLLM log told the real story:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 4 reqs, Waiting: 4 reqs
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;vLLM never ran more than four requests at a time. The other four waited in line, and Cloudflare gave up on them.&lt;/p&gt;
+&lt;p&gt;I had configured &lt;code&gt;--max-num-seqs 16&lt;/code&gt;. Here is the line from my podman quadlet:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;systemd splits &lt;code&gt;Environment=&lt;/code&gt; lines on spaces. So &lt;code&gt;EXTRA_ARGS&lt;/code&gt; became &lt;code&gt;--enable-prefix-caching&lt;/code&gt;, and &lt;code&gt;--max-num-seqs 16&lt;/code&gt; was silently dropped. The &lt;code&gt;vllm-strix&lt;/code&gt; profile&amp;rsquo;s default is 4. My &amp;ldquo;verified 4-way concurrency&amp;rdquo; had passed because 4 happened to be the limit.&lt;/p&gt;
+&lt;p&gt;The fix is two quotes:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=&amp;#34;EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I also changed the benchmark script to stream its responses. A streaming response keeps bytes flowing, so a proxy with an idle timeout doesn&amp;rsquo;t cut off a long request.&lt;/p&gt;
+&lt;p&gt;Then I proved it. Sixteen requests at once, straight to vLLM:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 16 reqs, Waiting: 0 reqs
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;the-numbers&#34;&gt;
+  The numbers
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-numbers&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Every run went through the gateway, streaming, with the default prompt (about 1,000 to 1,800 output tokens per request):&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;Concurrent requests&lt;/th&gt;
+					&lt;th&gt;Wall time&lt;/th&gt;
+					&lt;th&gt;Output tokens&lt;/th&gt;
+					&lt;th&gt;Aggregate&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;62 s&lt;/td&gt;
+					&lt;td&gt;1,443&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;23.4 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;4&lt;/td&gt;
+					&lt;td&gt;121 s&lt;/td&gt;
+					&lt;td&gt;5,858&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;48.3 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;8&lt;/td&gt;
+					&lt;td&gt;150 s&lt;/td&gt;
+					&lt;td&gt;9,631&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;64.2 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;16&lt;/td&gt;
+					&lt;td&gt;199 s&lt;/td&gt;
+					&lt;td&gt;21,045&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;105.7 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Sixteen requests straight to vLLM, skipping the gateway, did &lt;strong&gt;107.3 tok/s&lt;/strong&gt;. The gateway costs almost nothing.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/grafana-16-concurrent.png&#34; alt=&#34;Grafana during the 16-concurrent run: 16 agents, 16 requests running and none waiting, a peak of 135.6 tok/s, and output tokens per agent stacked by agent&#34;&gt;&lt;/p&gt;
+&lt;p&gt;Each request slows down as you add more of them. A single request decodes at about 23 tok/s; with 16 at once, each one gets about 9. The total keeps going up, and that is the job of this box. It is the one that says yes when sixteen agents show up at once.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/grafana-all-runs.png&#34; alt=&#34;Grafana for the whole session: the direct 16-way check on the left, then the 1, 4, 8 and 16 concurrent runs through the gateway&#34;&gt;&lt;/p&gt;
+&lt;p&gt;If you look at Carlo&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM-AMD README&lt;/a&gt;, you&amp;rsquo;ll see bigger Qwen4 BF16 numbers. Those come from &lt;strong&gt;two&lt;/strong&gt; of these boxes connected over USB4, with different prompts. This is a single box with long, free-form answers. Both sets of numbers are accurate; they just reflect different configurations and use cases.&lt;/p&gt;
+&lt;h2 id=&#34;why-i-made-a-repo&#34;&gt;
+  Why I made a repo
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-made-a-repo&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;By the end I had a memory fix, a custom image, a podman quadlet, a group membership I would never have guessed, an update schedule, a benchmark script, and one very expensive pair of quotes.&lt;/p&gt;
+&lt;p&gt;So I wrote it down: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/setup.md&lt;/code&gt;:&lt;/strong&gt; every step, with what to check after each one.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/operations.md&lt;/code&gt;:&lt;/strong&gt; reboots, GPU access, security updates, logs, and a troubleshooting table with every failure in this post.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;deploy/&lt;/code&gt;:&lt;/strong&gt; the podman quadlet (with the quotes), a compose file, and every setting in one place.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;scripts/&lt;/code&gt;:&lt;/strong&gt; verify ROCm, download the model, serve, and benchmark (with streaming, and optional per-agent headers for a gateway).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;It was built and measured on one Halo Developer Platform. Other &lt;code&gt;gfx1151&lt;/code&gt; machines, like the Ryzen AI Max+ 395 mini PCs, use the same GPU, so most of it should carry over. The README says which parts are specific to the Halo box.&lt;/p&gt;
+&lt;h2 id=&#34;what-i-learned&#34;&gt;
+  What I learned
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-i-learned&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The biggest surprise was that 192 GB of unified memory doesn&amp;rsquo;t mean the GPU can use all of it—mine actually started at only 94 GB.&lt;/li&gt;
+&lt;li&gt;I&amp;rsquo;m always amazed at how fast the community iterates. Stock images weren&amp;rsquo;t enough, but the work by kyuz0 and Carlo got me to the finish line. Use their work, credit it, and pin it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Test the reboot with nobody logged in.&lt;/strong&gt; A desktop session can hide missing permissions, and it can also be the thing that reboots your server.&lt;/li&gt;
+&lt;li&gt;Be careful with systemd &lt;code&gt;Environment=&lt;/code&gt; lines; if you don&amp;rsquo;t quote them, flags can be silently dropped, leaving you with a slower machine and no error message to explain why.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A benchmark that passes can still be wrong.&lt;/strong&gt; My 4-way test passed because 4 was the limit. Go one step past what you configured, and read the server&amp;rsquo;s own logs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Write it down.&lt;/strong&gt; That is what the repo is for.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you have one of these boxes, or any &lt;code&gt;gfx1151&lt;/code&gt; machine, give it a try and let me know what breaks.&lt;/p&gt;
+&lt;h2 id=&#34;credits&#34;&gt;
+  Credits
+  &lt;a class=&#34;heading-link&#34; href=&#34;#credits&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;This work stands on other people&amp;rsquo;s work:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Carlo Pasquale&lt;/strong&gt; (&lt;a href=&#34;https://github.com/charlie12345&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;@charlie12345&lt;/a&gt;) for &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;vLLM-AMD&lt;/code&gt;&lt;/a&gt; and the &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt; fork: the &lt;code&gt;gfx1151&lt;/code&gt; kernels, the Qwen4 profile, the DFlash2 support, and the memory guard.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;kyuz0&lt;/strong&gt; for &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt;, the vLLM-on-Strix-Halo images I started with.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://github.com/vllm-project/vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM&lt;/a&gt;&lt;/strong&gt; project, and AMD&amp;rsquo;s &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;ROCm&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt;&lt;/strong&gt; teams.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Qwen&lt;/strong&gt; for &lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;, and &lt;strong&gt;RadixArk&lt;/strong&gt; for the &lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;DFlash2 drafter&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;&lt;/strong&gt; project, for the gateway in front of it all.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;see-also&#34;&gt;
+  See also
+  &lt;a class=&#34;heading-link&#34; href=&#34;#see-also&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;dashaun/amd-halo-vllm-rocm&lt;/a&gt;: the repo with the setup guide, quadlet, scripts and results.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;Two DGX Sparks, One Model&lt;/a&gt;: the fast machines in the same fleet.&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>

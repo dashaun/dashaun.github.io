@@ -1,0 +1,533 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Agents-Md on DaShaun</title>
+        <link>https://dashaun.com/tags/agents-md/</link>
+        <description>Recent content in Agents-Md on DaShaun</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor>
+        <webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster>
+        <lastBuildDate>Tue, 15 Dec 2026 01:38:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/agents-md/index.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>AGENTS.md for Spring AI Agent: spring-ai-agents-md 0.1.0</title>
+            <link>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</link>
+            <pubDate>Tue, 15 Dec 2026 01:38:00 -0600</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</guid>
+            <description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; is a Spring Boot starter that adds the AGENTS.md files that apply to a directory to the system message of every Spring AI ChatClient request. It works with &lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; without any changes, and each subagent in a graph can follow its own workspace&amp;rsquo;s AGENTS.md. Version 0.1.0 is available now from a public Maven repository that needs no credentials, and the &lt;a href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34; &gt;install steps&lt;/a&gt; are below.&lt;/p&gt;
+&lt;p&gt;In August I wrote about &lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;the Repository Steward&lt;/a&gt;, the coding agent I built to prove that &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; works. I ended that post hoping to get the project into &lt;a href=&#34;https://github.com/spring-ai-community&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-community&lt;/a&gt;. That is still the goal, and the last few days were about getting ready for it.&lt;/p&gt;
+&lt;p&gt;I tried the starter with Spring AI Agent, and it worked without any changes. A real model then showed me a problem that I fixed with one new property. I cleaned up the README, and I published 0.1.0, so you can try it without cloning anything.&lt;/p&gt;
+&lt;h2 id=&#34;looking-like-a-spring-ai-community-project&#34;&gt;
+  Looking like a Spring AI Community project
+  &lt;a class=&#34;heading-link&#34; href=&#34;#looking-like-a-spring-ai-community-project&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Before asking anyone to adopt the project, I wanted it to look like the projects that are already there. I used &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-agentcore&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agentcore&lt;/a&gt; and &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-decision-extensions&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-decision-extensions&lt;/a&gt; as my reference. Every source file now has a license header and Javadoc. Checkstyle runs in the Maven validate phase and fails the build on violations. The configuration properties became an immutable record, and the advisor builder gained an order method that validates its value the way decision-extensions does.&lt;/p&gt;
+&lt;p&gt;The starter now supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1. CI builds and tests nine combinations before anything merges:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th style=&#34;text-align: left&#34;&gt;&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.0&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.3&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.1.0&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.0&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.3&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.2.0&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The starter does not force a version on your application. Its published POM declares the lowest supported versions, and your Spring Boot and Spring AI dependency management overrides them.&lt;/p&gt;
+&lt;h2 id=&#34;how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
+  How do I use AGENTS.md with Spring AI Agent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; is an incubating project for building agents, graphs, and subagents on top of Spring AI. I wanted to know two things. Would the starter work there, and what would I have to change?&lt;/p&gt;
+&lt;p&gt;The first answer surprised me, because it &amp;ldquo;just worked.&amp;rdquo; A ChatClientAgent sends every model round through the ChatClient advisor chain, including streaming runs and every round of a tool loop. The starter already attaches its AgentsMdSystemAdvisor to Spring AI&amp;rsquo;s auto-configured ChatClient.Builder. An agent built from that builder receives the applicable AGENTS.md files with no extra code, so the starter needed zero changes.&lt;/p&gt;
+&lt;p&gt;The interesting part was giving each subagent its own instructions. The &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;example&lt;/a&gt; builds a small release graph. An &amp;ldquo;implement&amp;rdquo; subagent describes a change in a &amp;ldquo;service&amp;rdquo; workspace. A transform turns its answer into a release-notes request, and a &amp;ldquo;document&amp;rdquo; subagent writes the notes in a &amp;ldquo;docs&amp;rdquo; workspace. Each workspace has its own AGENTS.md:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;spring-ai-agents-md-spring-ai-agent/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  # shared by every agent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── workspaces/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── service/AGENTS.md      # rules for the &amp;#34;implement&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── docs/AGENTS.md         # rules for the &amp;#34;document&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── review/AGENTS.md       # rules for the review agent
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The rules are deliberately easy to check. The service workspace says:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#000080;font-weight:bold&#34;&gt;# Service workspace
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Begin every answer with the exact text &lt;span style=&#34;color:#4070a0&#34;&gt;`[service]`&lt;/span&gt;.
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Describe the change as Java 17 code that follows Spring Boot conventions.
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Spring AI Agent puts each run&amp;rsquo;s ExecutionContext into the advisor context, and runs can carry typed attributes. The starter already has an extension point for deciding which directory a request targets, AgentsMdTargetPathResolver. Connecting the two took a few lines:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;static&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;final&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;Path&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;WORKSPACE&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;agentsMdWorkspace&amp;#34;&lt;/span&gt;,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;class&lt;/span&gt;);&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;agentsMdTargetPathResolver&lt;/span&gt;()&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;new&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;DefaultAgentsMdTargetPathResolver(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(System.&lt;span style=&#34;color:#4070a0&#34;&gt;getProperty&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;user.dir&amp;#34;&lt;/span&gt;)));&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(request)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;ExecutionContext&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ExecutionContext.&lt;span style=&#34;color:#4070a0&#34;&gt;from&lt;/span&gt;(request.&lt;span style=&#34;color:#4070a0&#34;&gt;context&lt;/span&gt;());&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;Path&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context.&lt;span style=&#34;color:#4070a0&#34;&gt;getAttribute&lt;/span&gt;(WORKSPACE)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(request);&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;};&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;implementer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ChatClientAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(chatClientBuilder.&lt;span style=&#34;color:#4070a0&#34;&gt;clone&lt;/span&gt;().&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;())&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;attribute&lt;/span&gt;(WORKSPACE,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/service&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I was happy to find that Spring AI Agent&amp;rsquo;s own tests include an advisor that reads the run&amp;rsquo;s context the same way. This is the pattern the project intends, and I did not have to invent anything.&lt;/p&gt;
+&lt;p&gt;One more detail made me smile. The injected AGENTS.md block lives only in the system message sent to the model. Spring AI Agent keeps instructions out of the run&amp;rsquo;s conversation, so the instructions are never copied into the history that subagents inherit or that a session would persist.&lt;/p&gt;
+&lt;h3 id=&#34;how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
+  How do I use AGENTS.md with a ModelGraphAgent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;A ModelGraphAgent calls its ChatModel directly, without a ChatClient, so the advisor never sees its requests. Spring AI Agent treats instructions as part of the agent and sends them as the system message on every model call. That gave me a second approach: resolve the documents once and pass them in.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;String&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;instructions&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentsMdResolver.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/review&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;toSystemPromptContext&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;reviewer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ModelGraphAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(ToolCallLoop.&lt;span style=&#34;color:#4070a0&#34;&gt;create&lt;/span&gt;(),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;chatModel)&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;instructions&lt;/span&gt;(instructions)&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The trade-off is that the instructions are fixed when the agent is built. Edits to the files apply after a restart, and the advisor&amp;rsquo;s observations do not cover this agent. When you need per-run workspaces or live reload, use a ChatClientAgent.&lt;/p&gt;
+&lt;p&gt;The tests use Spring AI Agent&amp;rsquo;s ScriptedChatModel, so they need no model and no Docker. They check that each subagent receives its own workspace rules and never the other&amp;rsquo;s, for synchronous and streaming runs, and that the AGENTS.md block is sent on every tool round without being stored in the conversation.&lt;/p&gt;
+&lt;h2 id=&#34;then-i-tried-a-real-model&#34;&gt;
+  Then I tried a real model
+  &lt;a class=&#34;heading-link&#34; href=&#34;#then-i-tried-a-real-model&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Scripted models prove the wiring. I also wanted to watch a real model follow the rules, so I ran the example against &lt;code&gt;qwen3.6:35b-mlx&lt;/code&gt; on Ollama.&lt;/p&gt;
+&lt;p&gt;The first answers came back empty. qwen3.6 is a thinking model, and its tokens were going to reasoning. Setting &lt;code&gt;spring.ai.ollama.chat.think=false&lt;/code&gt; fixed that.&lt;/p&gt;
+&lt;p&gt;The second problem was more interesting. The review agent&amp;rsquo;s AGENTS.md says to begin every answer with &amp;ldquo;[review]&amp;rdquo; and to list at most three risks. The model ignored both rules and answered as if it were a contributor working on the library. The cause was the hierarchy itself. Discovery walks up to the git root, and this example lives inside the library&amp;rsquo;s repository. The root AGENTS.md opens with &amp;ldquo;You are working on spring-ai-agents-md&amp;rdquo; and lists build and formatting commands. The starter was doing exactly what the format describes, and the closest file should win on conflict, but the model saw the root file first and in full.&lt;/p&gt;
+&lt;p&gt;I tried a few fixes before writing any code:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Framing the request&lt;/strong&gt; with &amp;ldquo;Review this proposed change:&amp;rdquo; worked, but every application would have to repeat it, and the unrelated instructions were still sent with every request.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A sentence in the example&amp;rsquo;s own AGENTS.md&lt;/strong&gt; saying that parent instructions do not apply worked in 1 of 3 runs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A sentence in the root AGENTS.md&lt;/strong&gt; telling agents to ignore it inside the examples was never an option. Contributors&amp;rsquo; coding agents read that file, including the one I was working with on this change, and that sentence would tell them to skip the formatting and testing rules when editing example code.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;spring.ai.agents-md.max-depth&lt;/code&gt;&lt;/strong&gt; can stop discovery early, but it is a safety limit. It logs a warning and reports a depth-limit outcome on every request.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
+  How do I stop AGENTS.md discovery at a directory?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;The fix belonged in discovery, so I added &lt;code&gt;spring.ai.agents-md.boundary&lt;/code&gt;:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-properties&#34; data-lang=&#34;properties&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;spring.ai.agents-md.boundary&lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;.&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;It sets the directory where discovery stops, in place of the nearest .git directory. A relative path resolves against the working directory, targets outside the boundary use the classpath fallback, and leaving it unset changes nothing. With the boundary set to the example module, 3 of 3 runs followed the workspace rules without any request framing.&lt;/p&gt;
+&lt;p&gt;This one stuck with me. Asking a model to ignore some of its instructions is a weak way to decide which instructions apply, and the result changes from run to run. Deciding in code which documents reach the prompt makes the behavior predictable, and it keeps the root file useful for the people and agents it was written for.&lt;/p&gt;
+&lt;h2 id=&#34;a-ci-surprise&#34;&gt;
+  A CI surprise
+  &lt;a class=&#34;heading-link&#34; href=&#34;#a-ci-surprise&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Spring AI Agent 0.8.0 needs Spring AI 2.1 and Spring Boot 4.2. The CI matrix passes &lt;code&gt;-Dspring-boot.version&lt;/code&gt; and &lt;code&gt;-Dspring-ai.version&lt;/code&gt; on the command line, and command-line properties override every module in the build. The new example would have been built against Spring AI 2.0, where Spring AI Agent cannot run, and six of its tests failed when I reproduced it locally.&lt;/p&gt;
+&lt;p&gt;The fix was to import the BOMs in that module under its own property names, which the matrix does not touch. As a side benefit, every matrix build now also confirms that the starter, built against that combination, runs on Spring AI 2.1.&lt;/p&gt;
+&lt;h2 id=&#34;cleaning-up-the-front-door&#34;&gt;
+  Cleaning up the front door
+  &lt;a class=&#34;heading-link&#34; href=&#34;#cleaning-up-the-front-door&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The README had grown one section at a time. I rewrote it around what a reader is trying to do. It opens with what the starter does and a Quick Look you can copy, followed by what you get and a table of the examples. A diagram shows which files apply to a target:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── .git/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  ← applied first (broadest scope)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── docs/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;│   └── AGENTS.md              ← not applied (sibling directory)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── service/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── AGENTS.md              ← applied last (closest scope, wins on conflict)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── src/main/java/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        └── Example.java       ← request target
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Choosing the target and creating the advisor yourself each have their own section now, along with a new &amp;ldquo;Use with Spring AI Agent&amp;rdquo; section. Build commands, the project structure, and the coverage rules moved to CONTRIBUTING.md, where contributors look for them. I also fixed a few stale facts and set up issue labels and repository topics so the project is easier to find and triage.&lt;/p&gt;
+&lt;h2 id=&#34;publishing-010&#34;&gt;
+  Publishing 0.1.0
+  &lt;a class=&#34;heading-link&#34; href=&#34;#publishing-010&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I wanted a version people could add to a project without cloning and building it. Publishing to Maven Central goes through the Spring AI Community release workflow, which uses the organization&amp;rsquo;s credentials and the org.springaicommunity namespace, so it has to wait for onboarding.&lt;/p&gt;
+&lt;p&gt;My first thought was GitHub Packages. GitHub Packages requires a personal access token even to read public Maven packages, which means every user would have to change their Maven settings. JitPack would change the coordinates, and everyone would have to change their dependency again later.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://github.com/cpage-pivotal&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Corby Page&lt;/a&gt; had already solved this. Before &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-acp-harness-client&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-acp-harness-client&lt;/a&gt; moved to the Spring AI Community, he published its early releases to a public Maven repository in Google Cloud Artifact Registry. Anyone can read from it without credentials. When the project moved, its first Maven Central release was a new version, which kept the two from colliding.&lt;/p&gt;
+&lt;p&gt;I followed the same approach with my own Google Cloud project:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud services &lt;span style=&#34;color:#007020&#34;&gt;enable&lt;/span&gt; artifactregistry.googleapis.com --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories create maven-public --repository-format&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;maven &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories add-iam-policy-binding maven-public --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --member&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;allUsers --role&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;roles/artifactregistry.reader --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The build gained an artifact-registry profile that attaches source and Javadoc jars and deploys through Google&amp;rsquo;s Artifact Registry Maven wagon, using gcloud application-default credentials. The project ID is a required property, so no account details live in the repository, and the examples are never published:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud auth application-default login
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;./mvnw -Partifact-registry -Dartifact-registry.project&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;PROJECT_ID clean deploy
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then I checked the result the way a user would, and I learned something about my own machine. My &lt;code&gt;~/.m2/settings.xml&lt;/code&gt; sends every request through my Nexus server, so my first check reported that the starter&amp;rsquo;s POM was missing. Nexus did not have it, and the mirror hid the repository block I was trying to test. With an empty settings file and a throwaway local repository, a new project resolved the starter and all of its dependencies with no credentials.&lt;/p&gt;
+&lt;p&gt;After that came a signed v0.1.0 tag, the &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;GitHub release&lt;/a&gt;, and the main branch moving to 0.2.0-SNAPSHOT. When the project reaches Maven Central, it will start at 0.2.0 or later.&lt;/p&gt;
+&lt;h2 id=&#34;how-do-i-install-spring-ai-agents-md-010&#34;&gt;
+  How do I install spring-ai-agents-md 0.1.0?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Add the repository and the starter:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;id&amp;gt;&lt;/span&gt;spring-ai-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/id&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;url&amp;gt;&lt;/span&gt;https://us-central1-maven.pkg.dev/dashaun-dev/maven-public&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/url&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;org.springaicommunity&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;spring-ai-starter-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;0.1.0&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Build your ChatClient the way you normally would, and put an AGENTS.md next to your code:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;ChatClient&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;chatClient&lt;/span&gt;(ChatClient.&lt;span style=&#34;color:#4070a0&#34;&gt;Builder&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;You need Java 17 or later, Spring Boot 4.1 or 4.2, and Spring AI 2.x. The APIs may change before 1.0.&lt;/p&gt;
+&lt;h2 id=&#34;whats-next&#34;&gt;
+  What&amp;rsquo;s next
+  &lt;a class=&#34;heading-link&#34; href=&#34;#whats-next&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The next step is onboarding into the Spring AI Community and publishing to Maven Central. I would also like feedback from the Spring AI Agent team on the ModelGraphAgent approach, because a fixed instructions string is the part of this I am least sure about.&lt;/p&gt;
+&lt;p&gt;The part I keep coming back to is how little code the Spring AI Agent integration needed. Because both projects build on the same Spring AI extension points, an advisor I wrote months ago for plain ChatClient requests works inside agent graphs and subagents I never designed it for. If you are building agents with Spring AI, I would love for you to try it and &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;tell me what breaks&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&#34;faq&#34;&gt;
+  FAQ
+  &lt;a class=&#34;heading-link&#34; href=&#34;#faq&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;h3 id=&#34;which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
+  Which versions of Spring Boot and Spring AI does spring-ai-agents-md support?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;It supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1, on Java 17 or later. CI tests nine combinations of those versions before every merge. The starter does not force a version on your application, so the versions your Spring Boot and Spring AI dependency management choose are the ones you get. The Spring AI Agent integration needs Spring AI 2.1 and Spring Boot 4.2, because Spring AI Agent 0.8.0 requires them.&lt;/p&gt;
+&lt;h3 id=&#34;does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
+  Does spring-ai-agents-md work with ModelGraphAgent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Yes, through the agent&amp;rsquo;s instructions instead of the advisor. A ModelGraphAgent calls its ChatModel without a ChatClient, so you resolve the AGENTS.md files with the starter&amp;rsquo;s resolver and pass the result to the agent&amp;rsquo;s instructions method. The instructions are fixed when the agent is built, so edits to the files apply after a restart. Use a ChatClientAgent when you need live reload or a different workspace for each run.&lt;/p&gt;
+&lt;h3 id=&#34;why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
+  Why is 0.1.0 on Artifact Registry instead of Maven Central?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Publishing to Maven Central happens through the Spring AI Community release workflow, which needs the project to be part of the organization first. Until then, releases go to a public Google Cloud Artifact Registry Maven repository that anyone can read without credentials. The first Maven Central release will use a later version number, so the two never collide.&lt;/p&gt;
+&lt;h3 id=&#34;does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
+  Does AGENTS.md content show up in logs or metrics?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;No. The starter never writes AGENTS.md contents to logs, metrics, observation tags, events, or exception messages. At DEBUG level it logs only the selected resource location and the character count. Its Micrometer observation uses low-cardinality tags such as the number of documents and the resolution outcome.&lt;/p&gt;
+&lt;h2 id=&#34;links&#34;&gt;
+  Links
+  &lt;a class=&#34;heading-link&#34; href=&#34;#links&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;0.1.0 release&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent example&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues/21&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Discovery boundary issue&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;Spring AI + AGENTS.md Repository Steward&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://agents.md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;AGENTS.md&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://aaif.io/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Agentic AI Foundation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+        <item>
+            <title>Spring AI &#43; AGENTS.md Repository Steward</title>
+            <link>https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/</link>
+            <pubDate>Mon, 31 Aug 2026 23:35:00 -0700</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/</guid>
+            <description>&lt;p&gt;I have been having a lot of fun building &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;spring-ai-agents-md&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;Let me back up.&lt;/p&gt;
+&lt;p&gt;I had two motivations for creating this starter.&lt;/p&gt;
+&lt;p&gt;First, I am an &lt;a href=&#34;https://aaif.io/community/ambassadors/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;AAIF Ambassador&lt;/a&gt;. I needed to do some Ambassador&amp;rsquo;ing. I wanted to make a public contribution that tied directly to an AAIF project and helped developers understand it, try it, and build something useful with it. &lt;code&gt;AGENTS.md&lt;/code&gt; was the obvious choice for me.&lt;/p&gt;
+&lt;p&gt;Second, I am building agents with Spring AI. I want to be able to build my own &amp;ldquo;Claude&amp;rdquo; or &amp;ldquo;Codex&amp;rdquo; with Spring AI, and I am getting closer all the time.&lt;/p&gt;
+&lt;p&gt;I work with the popular coding agents. I am also building my own agents and agent harnesses. I do not want a completely different instruction format for each one. &lt;code&gt;AGENTS.md&lt;/code&gt; is a simple, open specification that works across those worlds. The same repository instructions can help the agents people already use and the agents I am creating with Spring AI.&lt;/p&gt;
+&lt;p&gt;I really like that.&lt;/p&gt;
+&lt;p&gt;The idea seemed simple enough.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://agents.md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;AGENTS.md&lt;/code&gt;&lt;/a&gt; gives coding agents a predictable place to find the instructions for a repository. &lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt; gives Java developers a consistent way to build AI applications. I wanted to bring the two together.&lt;/p&gt;
+&lt;p&gt;Put an &lt;code&gt;AGENTS.md&lt;/code&gt; file in a Spring project. Add a starter. Build a normal Spring AI &lt;code&gt;ChatClient&lt;/code&gt;. Let the agent get the right repository instructions automatically.&lt;/p&gt;
+&lt;p&gt;Easy, right?&lt;/p&gt;
+&lt;p&gt;Well, mostly.&lt;/p&gt;
+&lt;h2 id=&#34;phase-1-make-the-simple-thing-simple&#34;&gt;
+  Phase 1: Make the simple thing simple
+  &lt;a class=&#34;heading-link&#34; href=&#34;#phase-1-make-the-simple-thing-simple&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The first goal was a Spring Boot starter that loads an &lt;code&gt;AGENTS.md&lt;/code&gt; document and adds it to Spring AI requests through a &lt;code&gt;CallAdvisor&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;I did not want to invent a schema. An &lt;code&gt;AGENTS.md&lt;/code&gt; file is Markdown. People should be able to organize it in whatever way works for their project. The library preserves the complete document, including headings, lists, tables, code blocks, whitespace, and line endings.&lt;/p&gt;
+&lt;p&gt;The starter handles the wiring. This is the dependency:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;io.github.spring-ai-community&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;spring-ai-starter-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;0.0.1-SNAPSHOT&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then you build the &lt;code&gt;ChatClient&lt;/code&gt; like you normally would.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;ChatClient&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;chatClient&lt;/span&gt;(ChatClient.&lt;span style=&#34;color:#4070a0&#34;&gt;Builder&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The auto-configuration attaches the advisor to the auto-configured builder. There is no special advisor registration required in the application.&lt;/p&gt;
+&lt;p&gt;That part felt really good. It was the Spring experience I wanted.&lt;/p&gt;
+&lt;h2 id=&#34;precedence-was-the-hard-part&#34;&gt;
+  Precedence was the hard part
+  &lt;a class=&#34;heading-link&#34; href=&#34;#precedence-was-the-hard-part&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Loading one file was not the biggest struggle. Precedence was.&lt;/p&gt;
+&lt;p&gt;What happens when a repository has more than one &lt;code&gt;AGENTS.md&lt;/code&gt; file?&lt;/p&gt;
+&lt;p&gt;Which instructions apply to a file deep inside a project? Does the closest document replace the root document, or do the instructions accumulate? What happens when two documents disagree? What happens after a filesystem tool moves the agent into another part of the repository?&lt;/p&gt;
+&lt;p&gt;I did not want the answers to be whatever felt right to me that day.&lt;/p&gt;
+&lt;p&gt;Luckily, the proposed &lt;a href=&#34;https://github.com/agentsmd/agents.md/issues/135&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;AGENTS.md&lt;/code&gt; v1.1 clarification&lt;/a&gt; arrived at the right time. It put names around the behavior I needed: jurisdiction, accumulation, precedence, and implicit inheritance.&lt;/p&gt;
+&lt;p&gt;The rules are intuitive once they are written down:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;An &lt;code&gt;AGENTS.md&lt;/code&gt; file applies to its directory and everything below it.&lt;/li&gt;
+&lt;li&gt;Applicable guidance accumulates from ancestor directories.&lt;/li&gt;
+&lt;li&gt;The closest instructions take precedence when guidance conflicts.&lt;/li&gt;
+&lt;li&gt;Explicit user instructions override file-based instructions.&lt;/li&gt;
+&lt;li&gt;Instructions from sibling directories do not apply.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The proposal is still a proposal, and the library says that clearly. But it gave me a solid target to implement and test instead of leaving the most important behavior implicit.&lt;/p&gt;
+&lt;p&gt;For a target file, &lt;code&gt;spring-ai-agents-md&lt;/code&gt; walks toward the repository root, collects the applicable documents, and supplies them broadest first. Each complete document is kept intact inside a small framework-owned context envelope that explains the precedence.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/AGENTS.md
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        v
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/examples/AGENTS.md
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        v
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/examples/steward/AGENTS.md
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        v
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/examples/steward/src/RepositoryTools.java
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;That final file gets the accumulated guidance, with the closest applicable instructions winning when there is a conflict.&lt;/p&gt;
+&lt;p&gt;When an application already knows the target, it can be explicit:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;chatClient.&lt;span style=&#34;color:#4070a0&#34;&gt;prompt&lt;/span&gt;()&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;advisors&lt;/span&gt;(AgentsMdAdvisorParams.&lt;span style=&#34;color:#4070a0&#34;&gt;target&lt;/span&gt;(&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;src/main/java/com/example/Example.java&amp;#34;&lt;/span&gt;)))&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;user&lt;/span&gt;(request)&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;call&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Filesystem tools can also propagate the path they accessed. The advisor resolves the instructions again on the next pass through the tool loop. That is the part that made the final example possible.&lt;/p&gt;
+&lt;h2 id=&#34;i-wanted-to-be-able-to-see-what-was-happening&#34;&gt;
+  I wanted to be able to see what was happening
+  &lt;a class=&#34;heading-link&#34; href=&#34;#i-wanted-to-be-able-to-see-what-was-happening&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I really wanted observability in this project.&lt;/p&gt;
+&lt;p&gt;When an agent gives a surprising answer, I need to be able to debug it. Did the advisor find an &lt;code&gt;AGENTS.md&lt;/code&gt; file? Did it find one document or several? Did discovery stop at a safety limit? How much context did I add to the prompt?&lt;/p&gt;
+&lt;p&gt;Without that feedback, every problem starts to look like a model problem.&lt;/p&gt;
+&lt;p&gt;At the same time, an &lt;code&gt;AGENTS.md&lt;/code&gt; file can contain repository details that do not belong in logs, metric tags, or exception messages. I wanted useful visibility without copying the instructions into another system.&lt;/p&gt;
+&lt;p&gt;The starter uses Spring Boot&amp;rsquo;s normal logging configuration. At DEBUG, it reports the selected resource location and character count. It never writes the contents of &lt;code&gt;AGENTS.md&lt;/code&gt; to the logs.&lt;/p&gt;
+&lt;p&gt;When an &lt;code&gt;ObservationRegistry&lt;/code&gt; is available, the advisor emits a focused Micrometer observation around the local prompt augmentation step:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;spring.ai.agents.md.advisor
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;document.state      = present | empty
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;document.count      = zero | one | multiple
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;resolution.outcome  = complete | depth-limit | document-limit | size-limit
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The observation does not wrap the model call or duplicate the observations that Spring AI already provides. A separate &lt;code&gt;spring.ai.agents.md.context.size&lt;/code&gt; distribution summary records how many characters were added to the system prompt. The tags stay low-cardinality. Document contents and resource paths are never used as tags.&lt;/p&gt;
+&lt;p&gt;I also wanted sane defaults. A repository should not be able to add an unlimited number of files, or an unlimited amount of text, to every model request.&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th style=&#34;text-align: left&#34;&gt;Limit&lt;/th&gt;
+					&lt;th style=&#34;text-align: left&#34;&gt;Default&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;Directories inspected&lt;/td&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;code&gt;32&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;Documents composed&lt;/td&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;code&gt;16&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;Size of one document&lt;/td&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;code&gt;64KB&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;Total composed context&lt;/td&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;code&gt;256KB&lt;/code&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Those limits are configurable. Invalid values fail during configuration instead of surprising you later. An oversized document is skipped whole, never silently truncated. When the total-size or document-count limit is reached, composition stops while keeping the accepted documents in broadest-to-closest order.&lt;/p&gt;
+&lt;p&gt;Most importantly, the application gets feedback when that happens. The advisor publishes an &lt;code&gt;AgentsMdLimitReachedEvent&lt;/code&gt; with the normalized target, the limit that was reached, the number of documents accepted, the context size, and the configured limit. It does not contain the document contents.&lt;/p&gt;
+&lt;p&gt;An interactive application can turn that event into immediate, useful feedback:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@EventListener&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#902000&#34;&gt;void&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;warnAboutAgentsMdLimit&lt;/span&gt;(AgentsMdLimitReachedEvent&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;event)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;System.&lt;span style=&#34;color:#4070a0&#34;&gt;err&lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;printf&lt;/span&gt;(&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;AGENTS.md %s reached for %s; %d documents were applied.%n&amp;#34;&lt;/span&gt;,&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;event.&lt;span style=&#34;color:#4070a0&#34;&gt;outcome&lt;/span&gt;(),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;event.&lt;span style=&#34;color:#4070a0&#34;&gt;target&lt;/span&gt;(),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;event.&lt;span style=&#34;color:#4070a0&#34;&gt;acceptedDocumentCount&lt;/span&gt;());&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;That distinction matters to me. A safety limit should not quietly change what the model knows. If a limit changes the context, I want to know about it. I want enough information to fix the configuration or the repository without exposing the instructions I was trying to protect.&lt;/p&gt;
+&lt;h2 id=&#34;phase-2-prove-it-with-a-coding-agent&#34;&gt;
+  Phase 2: Prove it with a coding agent
+  &lt;a class=&#34;heading-link&#34; href=&#34;#phase-2-prove-it-with-a-coding-agent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;For Phase 2, I wanted something more convincing than a unit test and a chat endpoint.&lt;/p&gt;
+&lt;p&gt;I built the &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-coding-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Repository Steward&lt;/code&gt;&lt;/a&gt;, an interactive coding agent built with Spring AI and Spring Shell 4.0.3.&lt;/p&gt;
+&lt;p&gt;The steward can list, search, and read files inside a bounded repository workspace. As it moves through the repository, its filesystem tools propagate the active path. The &lt;code&gt;AgentsMdSystemAdvisor&lt;/code&gt; refreshes the applicable instructions for that path.&lt;/p&gt;
+&lt;p&gt;The architecture looks like this:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Spring Shell `steward` command
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            v
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Spring AI ChatClient + tool loop
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            +--&amp;gt; AgentsMdSystemAdvisor
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            |       refreshes instructions for the active path
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            +--&amp;gt; listFiles / searchFiles / readFile
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            +--&amp;gt; proposePatch --&amp;gt; pending ChangeProposal
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                                      |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                         show-change / apply-change
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                                      |
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                                      v
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                              atomic filesystem write
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The model can explore the repository and propose a patch. It cannot approve its own change. &lt;code&gt;apply-change&lt;/code&gt; is a Spring Shell command, not a model tool. A person has to review the proposal and run the command.&lt;/p&gt;
+&lt;p&gt;The safety boundaries are implemented in Java, not trusted to the prompt.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Paths must remain inside the configured workspace.&lt;/li&gt;
+&lt;li&gt;Absolute paths and &lt;code&gt;..&lt;/code&gt; escapes are rejected.&lt;/li&gt;
+&lt;li&gt;Symbolic links and protected directories such as &lt;code&gt;.git&lt;/code&gt; and &lt;code&gt;target&lt;/code&gt; are rejected.&lt;/li&gt;
+&lt;li&gt;Reads, searches, file sizes, depth, and result counts are bounded.&lt;/li&gt;
+&lt;li&gt;A patch must replace one exact, unique piece of text.&lt;/li&gt;
+&lt;li&gt;Each proposal stores a digest of the file that was reviewed.&lt;/li&gt;
+&lt;li&gt;The digest is checked again immediately before the atomic write.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If the file changed after the proposal was reviewed, the proposal is stale and the write is refused.&lt;/p&gt;
+&lt;p&gt;That is one of my favorite parts of the demo.&lt;/p&gt;
+&lt;h2 id=&#34;was-the-final-example-necessary&#34;&gt;
+  Was the final example necessary?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#was-the-final-example-necessary&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Yes.&lt;/p&gt;
+&lt;p&gt;Was it too much?&lt;/p&gt;
+&lt;p&gt;Maybe.&lt;/p&gt;
+&lt;p&gt;The Repository Steward turned a focused Spring Boot starter into a real CLI coding agent, with filesystem containment, proposal storage, diffs, atomic writes, stale-change protection, Spring Shell commands, JLine, and a lot more tests.&lt;/p&gt;
+&lt;p&gt;It also forced the model to do something that sounds simple but is not. The model has to inspect a file, preserve exact text across multiple calls, invoke a structured tool with the right arguments, process the result, and return to the conversation.&lt;/p&gt;
+&lt;p&gt;I tried a lot of models.&lt;/p&gt;
+&lt;p&gt;Some stopped after reading the file. Some printed JSON that looked like a tool call instead of calling the tool. Some invented a proposal ID. One changed the registered &lt;code&gt;readFile&lt;/code&gt; tool name to &lt;code&gt;read&lt;/code&gt;, which Spring AI correctly rejected. A model advertising tool support does not mean it is good at multi-step structured tool calling.&lt;/p&gt;
+&lt;p&gt;At first, I wondered if my laptop was the problem. So I ran the same workflow against larger hardware and more models. The hardware helped with speed. It did not turn every model into a reliable coding agent.&lt;/p&gt;
+&lt;p&gt;That was humbling, but useful.&lt;/p&gt;
+&lt;p&gt;The example might be more than the starter needed. It is also the best proof that the starter works. It shows AGENTS.md instructions changing as an agent moves through a repository. It shows Spring AI driving a recursive tool loop. It shows the difference between instructions for a model and safety boundaries enforced by an application.&lt;/p&gt;
+&lt;p&gt;It also made one requirement very clear: use a model that is good at multi-step structured tool calling.&lt;/p&gt;
+&lt;h2 id=&#34;watch-the-repository-steward&#34;&gt;
+  Watch the Repository Steward
+  &lt;a class=&#34;heading-link&#34; href=&#34;#watch-the-repository-steward&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&#34;https://youtu.be/bIlYmp_iiBM&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;img src=&#34;https://img.youtube.com/vi/bIlYmp_iiBM/maxresdefault.jpg&#34; alt=&#34;Repository Steward demo&#34;&gt;&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;The video is less than one minute. It shows the steward:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Confirming its bounded workspace.&lt;/li&gt;
+&lt;li&gt;Discovering the &lt;code&gt;AGENTS.md&lt;/code&gt; files that apply to a nested Java file.&lt;/li&gt;
+&lt;li&gt;Inspecting the implementation before answering a question.&lt;/li&gt;
+&lt;li&gt;Creating a pending patch without changing the file.&lt;/li&gt;
+&lt;li&gt;Showing the proposed diff.&lt;/li&gt;
+&lt;li&gt;Applying it only after explicit approval.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;That is the story I wanted the example to tell.&lt;/p&gt;
+&lt;h2 id=&#34;why-i-think-this-matters&#34;&gt;
+  Why I think this matters
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-think-this-matters&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I am building my own agents and agent harnesses with Spring AI. I am not sure how many other people are doing the same thing yet.&lt;/p&gt;
+&lt;p&gt;I do know that I want the instructions for those agents to live with the code. I want the format to be open. I want nested projects to provide focused context without copying everything from the repository root. I want the behavior to be easy to explain. I want the Spring integration to feel like Spring.&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;spring-ai-agents-md&lt;/code&gt; is small, but I think it is really valuable.&lt;/p&gt;
+&lt;p&gt;This has been really fun. I am really excited about this project. The tests are green, the repository is public, the example is documented, and the demo is recorded.&lt;/p&gt;
+&lt;p&gt;Now that the blog is done, let&amp;rsquo;s see if I can get this pulled into &lt;a href=&#34;https://github.com/spring-ai-community&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;spring-ai-community&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I have put a lot of work into it. I am ready for feedback, but I am still nervous.&lt;/p&gt;
+&lt;p&gt;That probably means it is time to share it.&lt;/p&gt;
+&lt;h2 id=&#34;links&#34;&gt;
+  Links
+  &lt;a class=&#34;heading-link&#34; href=&#34;#links&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;spring-ai-agents-md&lt;/code&gt; repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-coding-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Repository Steward example&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://youtu.be/bIlYmp_iiBM&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Repository Steward video&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://agents.md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;AGENTS.md&lt;/code&gt;&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/agentsmd/agents.md/issues/135&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;AGENTS.md&lt;/code&gt; v1.1 clarification proposal&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://aaif.io/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Agentic AI Foundation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>

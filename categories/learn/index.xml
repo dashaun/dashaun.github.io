@@ -1,0 +1,1198 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+    <channel>
+        <title>Learn on DaShaun</title>
+        <link>https://dashaun.com/categories/learn/</link>
+        <description>Recent content in Learn on DaShaun</description>
+        <generator>Hugo -- gohugo.io</generator>
+        <language>en-us</language>
+        <managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor>
+        <webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster>
+        <lastBuildDate>Tue, 15 Dec 2026 09:00:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/categories/learn/index.xml" rel="self" type="application/rss+xml" />
+        <item>
+            <title>One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models</title>
+            <link>https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/</link>
+            <pubDate>Tue, 15 Dec 2026 09:00:00 -0600</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/</guid>
+            <description>&lt;p&gt;I get a new model to try out almost every week. Since the middle of November, seven models have landed in my homelab, running on four different machines. Some of them are served by vLLM and some by Ollama. I switch between them all the time.&lt;/p&gt;
+&lt;p&gt;I also run a lot of agents. Coding agents in my terminal, &lt;a href=&#34;https://github.com/dashaun/tau-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;tau&lt;/a&gt; (a Spring AI agent compiled to a GraalVM native binary), devrelbot (a set of Spring AI agents that help me with my DevRel work), Open WebUI, and a few more experiments. Every time a new model showed up, I had to touch every one of those agents. New base URL, new model name, sometimes a new API key. It was a mess, and I was the bottleneck.&lt;/p&gt;
+&lt;p&gt;Now I update one place, &lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;, and every agent gets access to the new model. That was the first reason. The second reason turned out to matter just as much: because every agent goes through the gateway with its own identity, I can see in Grafana who is doing what, and which agents are using the most tokens on which model. This post covers how I set it up, the parts that bit me, and the day the whole thing disappeared.&lt;/p&gt;
+&lt;h2 id=&#34;where-it-runs&#34;&gt;
+  Where it runs
+  &lt;a class=&#34;heading-link&#34; href=&#34;#where-it-runs&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I run my Cloud Foundry foundation in a KIND cluster on an Ampere Altra box in my homelab. agentgateway runs in that same Kubernetes cluster, in its own &lt;code&gt;agentgateway-system&lt;/code&gt; namespace. I didn&amp;rsquo;t need a new cluster or a bigger one. The cluster already had the Gateway API CRDs installed for Istio, so I installed the agentgateway charts next to them and left Istio alone.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;helm upgrade -i agentgateway-crds oci://cr.agentgateway.dev/charts/agentgateway-crds \
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --version v1.7.0 -n agentgateway-system --create-namespace
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;helm upgrade -i agentgateway oci://cr.agentgateway.dev/charts/agentgateway \
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --version v1.7.0 -n agentgateway-system
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;A Cloudflare tunnel publishes the gateway on a public hostname, the same way it publishes the Cloud Foundry API and my apps. The gateway reaches the model servers over my Tailscale network:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;Machine&lt;/th&gt;
+					&lt;th&gt;Server&lt;/th&gt;
+					&lt;th&gt;Model&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Two DGX Sparks&lt;/td&gt;
+					&lt;td&gt;vLLM&lt;/td&gt;
+					&lt;td&gt;DeepSeek V4 Flash&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;PC with an RTX 5090&lt;/td&gt;
+					&lt;td&gt;vLLM&lt;/td&gt;
+					&lt;td&gt;Qwen 3.8 27B&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;AMD Ryzen AI Halo&lt;/td&gt;
+					&lt;td&gt;vLLM&lt;/td&gt;
+					&lt;td&gt;Qwen4-35B-A3B&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;M4 MacBook Pro&lt;/td&gt;
+					&lt;td&gt;Ollama&lt;/td&gt;
+					&lt;td&gt;Qwen 3.6 35B, Gemma 4 31B&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;M3 MacBook Pro&lt;/td&gt;
+					&lt;td&gt;Ollama&lt;/td&gt;
+					&lt;td&gt;Inkling 2 Mini, Muse Glimmer 30B&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Every agent sees one OpenAI-compatible endpoint ending in &lt;code&gt;/v1&lt;/code&gt;, and none of them knows or cares which machine answers.&lt;/p&gt;
+&lt;h2 id=&#34;adding-a-model-is-one-yaml-document&#34;&gt;
+  Adding a model is one YAML document
+  &lt;a class=&#34;heading-link&#34; href=&#34;#adding-a-model-is-one-yaml-document&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Each model is an &lt;code&gt;AgentgatewayModel&lt;/code&gt; resource. Here is the one for the Qwen4 model on the AMD Halo box from my &lt;a href=&#34;https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/&#34; &gt;last post&lt;/a&gt;:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-yaml&#34; data-lang=&#34;yaml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;apiVersion&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway.dev/v1alpha1&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;kind&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AgentgatewayModel&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;metadata&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;qwen4-35b-a3b&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;namespace&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway-system&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;spec&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;provider&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;OpenAI&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;baseURL&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;http://&amp;lt;model-host&amp;gt;:8000/v1&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;match&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;model&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Qwen4-35B-A3B&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;parentRefs&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;group&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;gateway.networking.k8s.io&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;kind&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Gateway&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway-proxy&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;namespace&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway-system&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;When a request comes in with &lt;code&gt;&amp;quot;model&amp;quot;: &amp;quot;Qwen4-35B-A3B&amp;quot;&lt;/code&gt;, the gateway sends it to that box. When a new model shows up, I add one of these to git, apply it, and I&amp;rsquo;m done. Agents that ask the gateway for its model list pick up the new model with no change at all. tau does this: it calls &lt;code&gt;GET /v1/models&lt;/code&gt; on startup (and on &lt;code&gt;/model refresh&lt;/code&gt;), so the new model is just there. Some tools still keep a static list of models in their config file, so for those I add one line with the model name. Even then, the endpoint, the credentials, and everything else stay the same. That experience is why every agent I build now discovers its models from the gateway.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/tokens-by-model-week.png&#34; alt=&#34;Total tokens by model from December 9 to 15: Qwen 3.8 27B, Qwen4-35B-A3B, DeepSeek V4 Flash, Inkling 2 Mini, Muse Glimmer 30B, Qwen 3.6 and Gemma 4, all served through one endpoint&#34;&gt;&lt;/p&gt;
+&lt;p&gt;That is one week of tokens through the gateway, by model. Seven models on four machines, and none of my agents had to know which machine answered.&lt;/p&gt;
+&lt;h2 id=&#34;every-agent-gets-its-own-identity&#34;&gt;
+  Every agent gets its own identity
+  &lt;a class=&#34;heading-link&#34; href=&#34;#every-agent-gets-its-own-identity&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The first version of the gateway used one shared API key. That worked until I wanted to know which agent was doing what, and until I wanted some agents to have access to models that others shouldn&amp;rsquo;t.&lt;/p&gt;
+&lt;p&gt;So the gateway now requires a JWT on every request, issued by inkan, a small Spring Authorization Server that I run on my Cloud Foundry foundation. No token, or a bad token, gets a 401.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-yaml&#34; data-lang=&#34;yaml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;apiVersion&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway.dev/v1alpha1&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;kind&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AgentgatewayPolicy&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;metadata&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentrouter-inkan-jwt&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;namespace&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway-system&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;spec&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;targetRefs&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;group&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;gateway.networking.k8s.io&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;kind&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Gateway&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentgateway-proxy&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;traffic&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;jwtAuthentication&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;mode&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Strict&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;providers&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;issuer&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;https://&amp;lt;inkan-host&amp;gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;          &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;jwks&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;            &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;remote&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;              &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;url&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;https://&amp;lt;inkan-host&amp;gt;/oauth2/jwks&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Each agent is its own OAuth2 machine client, with its own secret, audience and scope. It uses the &lt;code&gt;client_credentials&lt;/code&gt; grant to get a token that lasts 15 minutes. tau has a client. So does shikaku, another agent I&amp;rsquo;m building. People log in through GitHub.&lt;/p&gt;
+&lt;p&gt;With identities in place, access control is a CEL (Common Expression Language—a logic language used by Kubernetes for policy expressions) expression on the model. The devrelbot agents work with my own data, so this rule keeps one other GitHub user who has access to the router, and the &lt;code&gt;tau&lt;/code&gt; client, away from devrelbot. One detail I really like: agentgateway applies the same rules when it answers &lt;code&gt;GET /v1/models&lt;/code&gt;. tau doesn&amp;rsquo;t even see the devrelbot models in its list, and if it asks for one by name anyway, it gets a 403:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-yaml&#34; data-lang=&#34;yaml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;  &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;policies&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;authorization&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;action&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Require&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;policy&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;matchExpressions&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;          &lt;/span&gt;- &lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#39;has(jwt.sub) &amp;amp;&amp;amp; jwt.sub != &amp;#34;&amp;lt;github-user-id&amp;gt;&amp;#34; &amp;amp;&amp;amp; jwt.sub != &amp;#34;tau&amp;#34;&amp;#39;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;my-agents-are-models-too&#34;&gt;
+  My agents are models too
+  &lt;a class=&#34;heading-link&#34; href=&#34;#my-agents-are-models-too&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;devrelbot is a set of Spring AI agents with names like &lt;code&gt;conference-council&lt;/code&gt;, &lt;code&gt;work-prioritizer&lt;/code&gt; and &lt;code&gt;spring-content-super-loop&lt;/code&gt;. It speaks the OpenAI chat completions API, so I put it behind the gateway as seven more &amp;ldquo;models.&amp;rdquo; Any agent, or Open WebUI, can call a devrelbot agent exactly the way it calls an LLM.&lt;/p&gt;
+&lt;p&gt;The setup has a few details that took some thought:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;devrelbot runs on my M4 MacBook Pro behind Tailscale Serve, so the gateway talks to it over verified TLS, with a 10-minute request timeout for long multi-agent runs.&lt;/li&gt;
+&lt;li&gt;Every devrelbot model is an exact name match, never a wildcard. devrelbot calls back through the same gateway for its own LLM calls, and a wildcard match could send those calls straight back to devrelbot in a loop.&lt;/li&gt;
+&lt;li&gt;The gateway forwards the caller&amp;rsquo;s JWT to devrelbot (&lt;code&gt;auth: passthrough&lt;/code&gt;), so devrelbot uses the caller&amp;rsquo;s identity when it calls models through the gateway. The tokens spent on that work show up under the caller.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Wiring that up in Spring AI 2.1 taught me something about streaming. I was setting the bearer token in a thread-local and adding it with an OkHttp interceptor. That works for a normal call, but a streaming call switches to another thread before the HTTP request goes out, and the token was lost on the way. The fix was to give the &lt;code&gt;OpenAIClient&lt;/code&gt; a &lt;code&gt;BearerTokenCredential&lt;/code&gt; built from a token supplier, which resolves the token before the thread switch:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;var&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;tokenSupplier&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;()&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#60a0b0;font-style:italic&#34;&gt;// logic to get fresh JWT from inkan&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;oauthClient.&lt;span style=&#34;color:#4070a0&#34;&gt;getToken&lt;/span&gt;().&lt;span style=&#34;color:#4070a0&#34;&gt;getTokenValue&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;};&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;var&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;client&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;new&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;OpenAIClient(&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;new&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;BearerTokenCredential(tokenSupplier),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;...);&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;If your streaming calls through a gateway fail with a 401 while your normal calls work, check for that.&lt;/p&gt;
+&lt;h2 id=&#34;one-place-to-see-everything&#34;&gt;
+  One place to see everything
+  &lt;a class=&#34;heading-link&#34; href=&#34;#one-place-to-see-everything&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;This is the second reason, and I didn&amp;rsquo;t fully appreciate it until I had it.&lt;/p&gt;
+&lt;p&gt;The gateway sends traces and access logs over OTLP to a Grafana LGTM stack that runs next to the cluster, and exposes Prometheus metrics for token usage and latency. A telemetry policy adds three labels to every request, using CEL over the same JWT that authorized it:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-yaml&#34; data-lang=&#34;yaml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;metrics&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;      &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;attributes&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;add&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;          &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;user&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;            &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;expression&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&amp;gt;-&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;              has(jwt.preferred_username) ? jwt.preferred_username : &amp;#34;service&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;          &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;app&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;            &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;expression&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&amp;gt;-&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;              has(jwt.azp) ? jwt.azp : &amp;#34;unknown&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;          &lt;/span&gt;- &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;name&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agent&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;            &lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;expression&lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&amp;gt;-&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0;font-style:italic&#34;&gt;              &amp;#34;x-agent-name&amp;#34; in request.headers ? request.headers[&amp;#34;x-agent-name&amp;#34;] : &amp;#34;direct&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;(The real policy has a few more fallbacks. I simplified it here.)&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;user&lt;/code&gt; label is the person, &lt;code&gt;app&lt;/code&gt; is the OAuth client, so tau or shikaku or devrelbot, and &lt;code&gt;agent&lt;/code&gt; is the specific agent when a client sends an &lt;code&gt;x-agent-name&lt;/code&gt; header, or the devrelbot agent that was called. None of my agents had to add any instrumentation for this. The token they already need to get in is the same thing that labels their usage.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/tokens-by-app-week.png&#34; alt=&#34;Total tokens by app for the same week: chokan, tau, devrelbot, Open WebUI and the benchmark script. The chokan bar was really OpenCode.&#34;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/agentrouter-dashboard-week.png&#34; alt=&#34;The AgentRouter Token Usage dashboard for December 9 to 15: 360 million tokens and 5,000 requests, broken down by model, by app and by agent&#34;&gt;&lt;/p&gt;
+&lt;p&gt;My AgentRouter Token Usage dashboard shows tokens by model, by app, by agent and by user, plus time to first token and time per output token for each model. I use it to answer questions like these:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Which agent is using the most tokens, and on which model?&lt;/li&gt;
+&lt;li&gt;Did the new model I added on Tuesday get any use, or did every agent keep using the old one?&lt;/li&gt;
+&lt;li&gt;Is the Halo box keeping up when all of my agents hit it at once?&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;That last question is how I found a concurrency bug on the Halo box. With every benchmark request named as its own agent, the dashboard showed 16 agents sending requests and only 4 running. The full story is in &lt;a href=&#34;https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/&#34; &gt;the Halo post&lt;/a&gt;. Without the gateway, I would have needed to collect that data from every client separately.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/tokens-by-agent-bench.png&#34; alt=&#34;Tokens per minute by agent during the Halo benchmark, with each benchmark request labeled as its own agent, bench-1 through bench-8&#34;&gt;&lt;/p&gt;
+&lt;p&gt;The biggest bar on that chart is &lt;code&gt;chokan&lt;/code&gt;, with 276 million of the week&amp;rsquo;s 360 million tokens. chokan is an MCP server I built, and it doesn&amp;rsquo;t call models at all, so I went looking. The API key in my OpenCode config was a JWT that inkan had issued to the chokan client on November 22nd. I didn&amp;rsquo;t know that until the dashboard made me ask. The telemetry policy did exactly what I told it to: the token had no &lt;code&gt;azp&lt;/code&gt; claim, so the &lt;code&gt;app&lt;/code&gt; label fell back to the token&amp;rsquo;s subject, which was &lt;code&gt;chokan&lt;/code&gt;. For weeks, every OpenCode session I ran was counted as an MCP server.&lt;/p&gt;
+&lt;p&gt;The fix was to give OpenCode its own inkan client, &lt;code&gt;opencode&lt;/code&gt;. OpenCode sends a static API key, so this client gets a 30-day token instead of the usual 15 minutes. OpenCode reads the key from a file (&lt;code&gt;&amp;quot;apiKey&amp;quot;: &amp;quot;{file:~/.config/opencode/agentrouter-token}&amp;quot;&lt;/code&gt;), and a launchd job on my Mac gets a new token on the 1st and 15th of each month, so the refresh never touches the config. A few minutes after the switch, the dashboard showed OpenCode&amp;rsquo;s traffic as &lt;code&gt;opencode&lt;/code&gt;. I only found the mix-up because every request goes through the one place that checks its token and labels its usage with that same token.&lt;/p&gt;
+&lt;p&gt;There is one more weakness. When a client sends no identity information at all, the policy has to guess from the &lt;code&gt;User-Agent&lt;/code&gt; header (&lt;code&gt;spring-ai&lt;/code&gt; is probably devrelbot, &lt;code&gt;aiohttp&lt;/code&gt; is probably Open WebUI), and when it can&amp;rsquo;t guess, the label says &lt;code&gt;unknown&lt;/code&gt;. Every &lt;code&gt;unknown&lt;/code&gt; on the dashboard is a reminder to give that client its own OAuth identity.&lt;/p&gt;
+&lt;h2 id=&#34;the-day-it-disappeared&#34;&gt;
+  The day it disappeared
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-day-it-disappeared&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;On December 12th, one of my agents ran a durability test of the Cloud Foundry foundation. It deleted the KIND cluster to prove the platform could be rebuilt from scratch. The agent running the test was using a model through agentgateway, which lived in that cluster, so the agent cut off its own model before the rebuild even started. Another agent had to pick up the work.&lt;/p&gt;
+&lt;p&gt;Cloud Foundry came back fine. agentgateway did not, and the reason was my own fault. The model definitions were in git, but the Gateway itself and the JWT policy had been applied by hand in November and never written down. The gateway&amp;rsquo;s Service had also been given a random port, and my Cloudflare tunnel pointed at a specific one.&lt;/p&gt;
+&lt;p&gt;Now all of it is in git, moving the entire setup to a GitOps workflow. The Gateway pins its port with an &lt;code&gt;AgentgatewayParameters&lt;/code&gt; resource, and the entrypoint of my platform&amp;rsquo;s control container installs the agentgateway charts and applies every file in &lt;code&gt;deploy/k8s/agentgateway/&lt;/code&gt; after every Cloud Foundry install. A rebuild brings the router back with it, and adding a model is still a single document in the same directory.&lt;/p&gt;
+&lt;h2 id=&#34;things-that-bit-me&#34;&gt;
+  Things that bit me
+  &lt;a class=&#34;heading-link&#34; href=&#34;#things-that-bit-me&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;baseURL&lt;/code&gt; has to end in &lt;code&gt;/v1&lt;/code&gt;,&lt;/strong&gt; for both vLLM and Ollama. Without it, requests go to &lt;code&gt;/chat/completions&lt;/code&gt; and you get a 404.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Virtual models rewrite the model name.&lt;/strong&gt; When I load-balanced Gemma across two Macs with a virtual model, the gateway rewrote each request&amp;rsquo;s &lt;code&gt;model&lt;/code&gt; field to the internal name of the target. Ollama didn&amp;rsquo;t know that name and returned a 404. Each target needs a &lt;code&gt;transformations&lt;/code&gt; entry that sets &lt;code&gt;model&lt;/code&gt; back to the real upstream name.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The CRDs are &lt;code&gt;v1alpha1&lt;/code&gt;, and an example in the docs was out of date.&lt;/strong&gt; For an &lt;code&gt;AgentgatewayBackend&lt;/code&gt;, &lt;code&gt;host&lt;/code&gt; and &lt;code&gt;port&lt;/code&gt; go on the provider in &lt;code&gt;ai.groups&lt;/code&gt;, not on &lt;code&gt;spec.ai&lt;/code&gt;. Read the CRD schema with &lt;code&gt;kubectl explain&lt;/code&gt; when an example doesn&amp;rsquo;t validate.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cloudflare cuts off requests at 100 seconds.&lt;/strong&gt; A non-streaming request to a busy model comes back as an HTTP 524. Stream your responses, so bytes keep flowing.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Thinking models spend your &lt;code&gt;max_tokens&lt;/code&gt; on reasoning.&lt;/strong&gt; With a small budget, Gemma 4 returned an empty &lt;code&gt;content&lt;/code&gt;, because every token went to the &lt;code&gt;reasoning&lt;/code&gt; field. Give it about 300 tokens or more.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;what-i-learned&#34;&gt;
+  What I learned
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-i-learned&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I set out to stop reconfiguring agents, and that part worked: a new model now takes one YAML document and a &lt;code&gt;kubectl apply&lt;/code&gt;, and the agents that read &lt;code&gt;/v1/models&lt;/code&gt; find it on their own. What surprised me was how much the identity work paid off. I added JWTs to control access, and the same tokens gave me per-agent, per-model token usage for free. If I were starting over, I would give every agent its own OAuth client on day one, before writing a single dashboard.&lt;/p&gt;
+&lt;p&gt;The cluster deletion taught me the other lesson. Anything I apply by hand to a cluster is gone the next time the cluster is rebuilt, and I only find out what I forgot to write down when I need it. The router is now as reproducible as the platform it runs on, fully managed through GitOps.&lt;/p&gt;
+&lt;p&gt;So far I only use agentgateway for LLM traffic and for agents that speak the OpenAI API. agentgateway also handles MCP and A2A traffic, and that is where I want to go next: my agents&amp;rsquo; tools behind the same identities and the same dashboards.&lt;/p&gt;
+&lt;p&gt;If you are juggling more than a couple of models and more than a couple of agents, try putting a gateway in front of them with &lt;a href=&#34;https://github.com/agentgateway/agentgateway&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;. I&amp;rsquo;d love to hear if this pattern helps you solve the same visibility and configuration headaches.&lt;/p&gt;
+&lt;h2 id=&#34;credits&#34;&gt;
+  Credits
+  &lt;a class=&#34;heading-link&#34; href=&#34;#credits&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;&lt;/strong&gt; project, a Linux Foundation project, for the gateway and its Kubernetes controller.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://github.com/vllm-project/vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://ollama.com&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Ollama&lt;/a&gt;&lt;/strong&gt; projects, for serving every model behind it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://spring.io/projects/spring-authorization-server&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring Authorization Server&lt;/a&gt;&lt;/strong&gt;, for the agents and the identities.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://grafana.com/oss/lgtm-stack/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Grafana&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://opentelemetry.io&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;OpenTelemetry&lt;/a&gt;&lt;/strong&gt;, for the dashboards.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;see-also&#34;&gt;
+  See also
+  &lt;a class=&#34;heading-link&#34; href=&#34;#see-also&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/&#34; &gt;192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo&lt;/a&gt;: the capacity machine behind the gateway, and the bug the dashboard found.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;Two DGX Sparks, One Model&lt;/a&gt;: the fast machines behind the gateway.&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+        <item>
+            <title>AGENTS.md for Spring AI Agent: spring-ai-agents-md 0.1.0</title>
+            <link>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</link>
+            <pubDate>Tue, 15 Dec 2026 01:38:00 -0600</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</guid>
+            <description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; is a Spring Boot starter that adds the AGENTS.md files that apply to a directory to the system message of every Spring AI ChatClient request. It works with &lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; without any changes, and each subagent in a graph can follow its own workspace&amp;rsquo;s AGENTS.md. Version 0.1.0 is available now from a public Maven repository that needs no credentials, and the &lt;a href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34; &gt;install steps&lt;/a&gt; are below.&lt;/p&gt;
+&lt;p&gt;In August I wrote about &lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;the Repository Steward&lt;/a&gt;, the coding agent I built to prove that &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; works. I ended that post hoping to get the project into &lt;a href=&#34;https://github.com/spring-ai-community&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-community&lt;/a&gt;. That is still the goal, and the last few days were about getting ready for it.&lt;/p&gt;
+&lt;p&gt;I tried the starter with Spring AI Agent, and it worked without any changes. A real model then showed me a problem that I fixed with one new property. I cleaned up the README, and I published 0.1.0, so you can try it without cloning anything.&lt;/p&gt;
+&lt;h2 id=&#34;looking-like-a-spring-ai-community-project&#34;&gt;
+  Looking like a Spring AI Community project
+  &lt;a class=&#34;heading-link&#34; href=&#34;#looking-like-a-spring-ai-community-project&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Before asking anyone to adopt the project, I wanted it to look like the projects that are already there. I used &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-agentcore&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agentcore&lt;/a&gt; and &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-decision-extensions&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-decision-extensions&lt;/a&gt; as my reference. Every source file now has a license header and Javadoc. Checkstyle runs in the Maven validate phase and fails the build on violations. The configuration properties became an immutable record, and the advisor builder gained an order method that validates its value the way decision-extensions does.&lt;/p&gt;
+&lt;p&gt;The starter now supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1. CI builds and tests nine combinations before anything merges:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th style=&#34;text-align: left&#34;&gt;&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.0&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.3&lt;/th&gt;
+					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.1.0&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.0&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.3&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.2.0&lt;/strong&gt;&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The starter does not force a version on your application. Its published POM declares the lowest supported versions, and your Spring Boot and Spring AI dependency management overrides them.&lt;/p&gt;
+&lt;h2 id=&#34;how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
+  How do I use AGENTS.md with Spring AI Agent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; is an incubating project for building agents, graphs, and subagents on top of Spring AI. I wanted to know two things. Would the starter work there, and what would I have to change?&lt;/p&gt;
+&lt;p&gt;The first answer surprised me, because it &amp;ldquo;just worked.&amp;rdquo; A ChatClientAgent sends every model round through the ChatClient advisor chain, including streaming runs and every round of a tool loop. The starter already attaches its AgentsMdSystemAdvisor to Spring AI&amp;rsquo;s auto-configured ChatClient.Builder. An agent built from that builder receives the applicable AGENTS.md files with no extra code, so the starter needed zero changes.&lt;/p&gt;
+&lt;p&gt;The interesting part was giving each subagent its own instructions. The &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;example&lt;/a&gt; builds a small release graph. An &amp;ldquo;implement&amp;rdquo; subagent describes a change in a &amp;ldquo;service&amp;rdquo; workspace. A transform turns its answer into a release-notes request, and a &amp;ldquo;document&amp;rdquo; subagent writes the notes in a &amp;ldquo;docs&amp;rdquo; workspace. Each workspace has its own AGENTS.md:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;spring-ai-agents-md-spring-ai-agent/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  # shared by every agent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── workspaces/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── service/AGENTS.md      # rules for the &amp;#34;implement&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── docs/AGENTS.md         # rules for the &amp;#34;document&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── review/AGENTS.md       # rules for the review agent
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The rules are deliberately easy to check. The service workspace says:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#000080;font-weight:bold&#34;&gt;# Service workspace
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Begin every answer with the exact text &lt;span style=&#34;color:#4070a0&#34;&gt;`[service]`&lt;/span&gt;.
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Describe the change as Java 17 code that follows Spring Boot conventions.
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Spring AI Agent puts each run&amp;rsquo;s ExecutionContext into the advisor context, and runs can carry typed attributes. The starter already has an extension point for deciding which directory a request targets, AgentsMdTargetPathResolver. Connecting the two took a few lines:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;static&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;final&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;Path&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;WORKSPACE&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;agentsMdWorkspace&amp;#34;&lt;/span&gt;,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;class&lt;/span&gt;);&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;agentsMdTargetPathResolver&lt;/span&gt;()&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;new&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;DefaultAgentsMdTargetPathResolver(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(System.&lt;span style=&#34;color:#4070a0&#34;&gt;getProperty&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;user.dir&amp;#34;&lt;/span&gt;)));&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(request)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;ExecutionContext&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ExecutionContext.&lt;span style=&#34;color:#4070a0&#34;&gt;from&lt;/span&gt;(request.&lt;span style=&#34;color:#4070a0&#34;&gt;context&lt;/span&gt;());&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;Path&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context.&lt;span style=&#34;color:#4070a0&#34;&gt;getAttribute&lt;/span&gt;(WORKSPACE)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(request);&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;};&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;implementer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ChatClientAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(chatClientBuilder.&lt;span style=&#34;color:#4070a0&#34;&gt;clone&lt;/span&gt;().&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;())&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;attribute&lt;/span&gt;(WORKSPACE,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/service&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I was happy to find that Spring AI Agent&amp;rsquo;s own tests include an advisor that reads the run&amp;rsquo;s context the same way. This is the pattern the project intends, and I did not have to invent anything.&lt;/p&gt;
+&lt;p&gt;One more detail made me smile. The injected AGENTS.md block lives only in the system message sent to the model. Spring AI Agent keeps instructions out of the run&amp;rsquo;s conversation, so the instructions are never copied into the history that subagents inherit or that a session would persist.&lt;/p&gt;
+&lt;h3 id=&#34;how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
+  How do I use AGENTS.md with a ModelGraphAgent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;A ModelGraphAgent calls its ChatModel directly, without a ChatClient, so the advisor never sees its requests. Spring AI Agent treats instructions as part of the agent and sends them as the system message on every model call. That gave me a second approach: resolve the documents once and pass them in.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;String&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;instructions&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentsMdResolver.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/review&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;toSystemPromptContext&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;reviewer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ModelGraphAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(ToolCallLoop.&lt;span style=&#34;color:#4070a0&#34;&gt;create&lt;/span&gt;(),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;chatModel)&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;instructions&lt;/span&gt;(instructions)&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The trade-off is that the instructions are fixed when the agent is built. Edits to the files apply after a restart, and the advisor&amp;rsquo;s observations do not cover this agent. When you need per-run workspaces or live reload, use a ChatClientAgent.&lt;/p&gt;
+&lt;p&gt;The tests use Spring AI Agent&amp;rsquo;s ScriptedChatModel, so they need no model and no Docker. They check that each subagent receives its own workspace rules and never the other&amp;rsquo;s, for synchronous and streaming runs, and that the AGENTS.md block is sent on every tool round without being stored in the conversation.&lt;/p&gt;
+&lt;h2 id=&#34;then-i-tried-a-real-model&#34;&gt;
+  Then I tried a real model
+  &lt;a class=&#34;heading-link&#34; href=&#34;#then-i-tried-a-real-model&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Scripted models prove the wiring. I also wanted to watch a real model follow the rules, so I ran the example against &lt;code&gt;qwen3.6:35b-mlx&lt;/code&gt; on Ollama.&lt;/p&gt;
+&lt;p&gt;The first answers came back empty. qwen3.6 is a thinking model, and its tokens were going to reasoning. Setting &lt;code&gt;spring.ai.ollama.chat.think=false&lt;/code&gt; fixed that.&lt;/p&gt;
+&lt;p&gt;The second problem was more interesting. The review agent&amp;rsquo;s AGENTS.md says to begin every answer with &amp;ldquo;[review]&amp;rdquo; and to list at most three risks. The model ignored both rules and answered as if it were a contributor working on the library. The cause was the hierarchy itself. Discovery walks up to the git root, and this example lives inside the library&amp;rsquo;s repository. The root AGENTS.md opens with &amp;ldquo;You are working on spring-ai-agents-md&amp;rdquo; and lists build and formatting commands. The starter was doing exactly what the format describes, and the closest file should win on conflict, but the model saw the root file first and in full.&lt;/p&gt;
+&lt;p&gt;I tried a few fixes before writing any code:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Framing the request&lt;/strong&gt; with &amp;ldquo;Review this proposed change:&amp;rdquo; worked, but every application would have to repeat it, and the unrelated instructions were still sent with every request.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A sentence in the example&amp;rsquo;s own AGENTS.md&lt;/strong&gt; saying that parent instructions do not apply worked in 1 of 3 runs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A sentence in the root AGENTS.md&lt;/strong&gt; telling agents to ignore it inside the examples was never an option. Contributors&amp;rsquo; coding agents read that file, including the one I was working with on this change, and that sentence would tell them to skip the formatting and testing rules when editing example code.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;spring.ai.agents-md.max-depth&lt;/code&gt;&lt;/strong&gt; can stop discovery early, but it is a safety limit. It logs a warning and reports a depth-limit outcome on every request.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&#34;how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
+  How do I stop AGENTS.md discovery at a directory?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;The fix belonged in discovery, so I added &lt;code&gt;spring.ai.agents-md.boundary&lt;/code&gt;:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-properties&#34; data-lang=&#34;properties&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;spring.ai.agents-md.boundary&lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;.&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;It sets the directory where discovery stops, in place of the nearest .git directory. A relative path resolves against the working directory, targets outside the boundary use the classpath fallback, and leaving it unset changes nothing. With the boundary set to the example module, 3 of 3 runs followed the workspace rules without any request framing.&lt;/p&gt;
+&lt;p&gt;This one stuck with me. Asking a model to ignore some of its instructions is a weak way to decide which instructions apply, and the result changes from run to run. Deciding in code which documents reach the prompt makes the behavior predictable, and it keeps the root file useful for the people and agents it was written for.&lt;/p&gt;
+&lt;h2 id=&#34;a-ci-surprise&#34;&gt;
+  A CI surprise
+  &lt;a class=&#34;heading-link&#34; href=&#34;#a-ci-surprise&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Spring AI Agent 0.8.0 needs Spring AI 2.1 and Spring Boot 4.2. The CI matrix passes &lt;code&gt;-Dspring-boot.version&lt;/code&gt; and &lt;code&gt;-Dspring-ai.version&lt;/code&gt; on the command line, and command-line properties override every module in the build. The new example would have been built against Spring AI 2.0, where Spring AI Agent cannot run, and six of its tests failed when I reproduced it locally.&lt;/p&gt;
+&lt;p&gt;The fix was to import the BOMs in that module under its own property names, which the matrix does not touch. As a side benefit, every matrix build now also confirms that the starter, built against that combination, runs on Spring AI 2.1.&lt;/p&gt;
+&lt;h2 id=&#34;cleaning-up-the-front-door&#34;&gt;
+  Cleaning up the front door
+  &lt;a class=&#34;heading-link&#34; href=&#34;#cleaning-up-the-front-door&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The README had grown one section at a time. I rewrote it around what a reader is trying to do. It opens with what the starter does and a Quick Look you can copy, followed by what you get and a table of the examples. A diagram shows which files apply to a target:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── .git/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  ← applied first (broadest scope)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── docs/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;│   └── AGENTS.md              ← not applied (sibling directory)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── service/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── AGENTS.md              ← applied last (closest scope, wins on conflict)
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── src/main/java/
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        └── Example.java       ← request target
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Choosing the target and creating the advisor yourself each have their own section now, along with a new &amp;ldquo;Use with Spring AI Agent&amp;rdquo; section. Build commands, the project structure, and the coverage rules moved to CONTRIBUTING.md, where contributors look for them. I also fixed a few stale facts and set up issue labels and repository topics so the project is easier to find and triage.&lt;/p&gt;
+&lt;h2 id=&#34;publishing-010&#34;&gt;
+  Publishing 0.1.0
+  &lt;a class=&#34;heading-link&#34; href=&#34;#publishing-010&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I wanted a version people could add to a project without cloning and building it. Publishing to Maven Central goes through the Spring AI Community release workflow, which uses the organization&amp;rsquo;s credentials and the org.springaicommunity namespace, so it has to wait for onboarding.&lt;/p&gt;
+&lt;p&gt;My first thought was GitHub Packages. GitHub Packages requires a personal access token even to read public Maven packages, which means every user would have to change their Maven settings. JitPack would change the coordinates, and everyone would have to change their dependency again later.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://github.com/cpage-pivotal&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Corby Page&lt;/a&gt; had already solved this. Before &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-acp-harness-client&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-acp-harness-client&lt;/a&gt; moved to the Spring AI Community, he published its early releases to a public Maven repository in Google Cloud Artifact Registry. Anyone can read from it without credentials. When the project moved, its first Maven Central release was a new version, which kept the two from colliding.&lt;/p&gt;
+&lt;p&gt;I followed the same approach with my own Google Cloud project:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud services &lt;span style=&#34;color:#007020&#34;&gt;enable&lt;/span&gt; artifactregistry.googleapis.com --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories create maven-public --repository-format&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;maven &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories add-iam-policy-binding maven-public --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --member&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;allUsers --role&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;roles/artifactregistry.reader --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The build gained an artifact-registry profile that attaches source and Javadoc jars and deploys through Google&amp;rsquo;s Artifact Registry Maven wagon, using gcloud application-default credentials. The project ID is a required property, so no account details live in the repository, and the examples are never published:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud auth application-default login
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;./mvnw -Partifact-registry -Dartifact-registry.project&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;PROJECT_ID clean deploy
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then I checked the result the way a user would, and I learned something about my own machine. My &lt;code&gt;~/.m2/settings.xml&lt;/code&gt; sends every request through my Nexus server, so my first check reported that the starter&amp;rsquo;s POM was missing. Nexus did not have it, and the mirror hid the repository block I was trying to test. With an empty settings file and a throwaway local repository, a new project resolved the starter and all of its dependencies with no credentials.&lt;/p&gt;
+&lt;p&gt;After that came a signed v0.1.0 tag, the &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;GitHub release&lt;/a&gt;, and the main branch moving to 0.2.0-SNAPSHOT. When the project reaches Maven Central, it will start at 0.2.0 or later.&lt;/p&gt;
+&lt;h2 id=&#34;how-do-i-install-spring-ai-agents-md-010&#34;&gt;
+  How do I install spring-ai-agents-md 0.1.0?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Add the repository and the starter:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;id&amp;gt;&lt;/span&gt;spring-ai-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/id&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;url&amp;gt;&lt;/span&gt;https://us-central1-maven.pkg.dev/dashaun-dev/maven-public&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/url&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;org.springaicommunity&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;spring-ai-starter-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;0.1.0&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Build your ChatClient the way you normally would, and put an AGENTS.md next to your code:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;ChatClient&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;chatClient&lt;/span&gt;(ChatClient.&lt;span style=&#34;color:#4070a0&#34;&gt;Builder&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;You need Java 17 or later, Spring Boot 4.1 or 4.2, and Spring AI 2.x. The APIs may change before 1.0.&lt;/p&gt;
+&lt;h2 id=&#34;whats-next&#34;&gt;
+  What&amp;rsquo;s next
+  &lt;a class=&#34;heading-link&#34; href=&#34;#whats-next&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The next step is onboarding into the Spring AI Community and publishing to Maven Central. I would also like feedback from the Spring AI Agent team on the ModelGraphAgent approach, because a fixed instructions string is the part of this I am least sure about.&lt;/p&gt;
+&lt;p&gt;The part I keep coming back to is how little code the Spring AI Agent integration needed. Because both projects build on the same Spring AI extension points, an advisor I wrote months ago for plain ChatClient requests works inside agent graphs and subagents I never designed it for. If you are building agents with Spring AI, I would love for you to try it and &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;tell me what breaks&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&#34;faq&#34;&gt;
+  FAQ
+  &lt;a class=&#34;heading-link&#34; href=&#34;#faq&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;h3 id=&#34;which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
+  Which versions of Spring Boot and Spring AI does spring-ai-agents-md support?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;It supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1, on Java 17 or later. CI tests nine combinations of those versions before every merge. The starter does not force a version on your application, so the versions your Spring Boot and Spring AI dependency management choose are the ones you get. The Spring AI Agent integration needs Spring AI 2.1 and Spring Boot 4.2, because Spring AI Agent 0.8.0 requires them.&lt;/p&gt;
+&lt;h3 id=&#34;does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
+  Does spring-ai-agents-md work with ModelGraphAgent?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Yes, through the agent&amp;rsquo;s instructions instead of the advisor. A ModelGraphAgent calls its ChatModel without a ChatClient, so you resolve the AGENTS.md files with the starter&amp;rsquo;s resolver and pass the result to the agent&amp;rsquo;s instructions method. The instructions are fixed when the agent is built, so edits to the files apply after a restart. Use a ChatClientAgent when you need live reload or a different workspace for each run.&lt;/p&gt;
+&lt;h3 id=&#34;why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
+  Why is 0.1.0 on Artifact Registry instead of Maven Central?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Publishing to Maven Central happens through the Spring AI Community release workflow, which needs the project to be part of the organization first. Until then, releases go to a public Google Cloud Artifact Registry Maven repository that anyone can read without credentials. The first Maven Central release will use a later version number, so the two never collide.&lt;/p&gt;
+&lt;h3 id=&#34;does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
+  Does AGENTS.md content show up in logs or metrics?
+  &lt;a class=&#34;heading-link&#34; href=&#34;#does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;No. The starter never writes AGENTS.md contents to logs, metrics, observation tags, events, or exception messages. At DEBUG level it logs only the selected resource location and the character count. Its Micrometer observation uses low-cardinality tags such as the number of documents and the resolution outcome.&lt;/p&gt;
+&lt;h2 id=&#34;links&#34;&gt;
+  Links
+  &lt;a class=&#34;heading-link&#34; href=&#34;#links&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;0.1.0 release&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent example&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues/21&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Discovery boundary issue&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;Spring AI + AGENTS.md Repository Steward&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://agents.md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;AGENTS.md&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://aaif.io/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Agentic AI Foundation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+        <item>
+            <title>192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo</title>
+            <link>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</link>
+            <pubDate>Sun, 13 Dec 2026 06:46:00 -0600</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</guid>
+            <description>&lt;p&gt;There is a new box in my homelab.&lt;/p&gt;
+&lt;p&gt;The AMD Ryzen AI Halo Developer Platform. Ryzen AI Max+ PRO 495, a Radeon 8065S GPU (&lt;code&gt;gfx1151&lt;/code&gt;), and &lt;strong&gt;192 GB of unified memory&lt;/strong&gt;, shared by the CPU and the GPU.&lt;/p&gt;
+&lt;p&gt;My two DGX Sparks are the fast machines in the fleet. This one has a different job. I wanted it to be the &lt;strong&gt;capacity&lt;/strong&gt; machine: hold a big model at full precision, with a long context, and serve a lot of agents at the same time.&lt;/p&gt;
+&lt;p&gt;ROCm was already installed. vLLM supports ROCm. Pull an image, pick a model, done. It sounded easy, but it took a few attempts to actually get there.&lt;/p&gt;
+&lt;p&gt;It works now. Qwen4-35B-A3B in full BF16, no quantization, with DFlash2 speculative decoding, a 262K context, and &lt;strong&gt;105.7 tokens per second across 16 concurrent requests&lt;/strong&gt;. It runs headless, as a rootless podman service, and comes back on its own after a reboot.&lt;/p&gt;
+&lt;p&gt;I wrote it all down in a repo, so the next person with one of these boxes doesn&amp;rsquo;t have to rediscover it: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;This post is the story behind that repo.&lt;/p&gt;
+&lt;h2 id=&#34;the-rules-i-set-for-myself&#34;&gt;
+  The rules I set for myself
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-rules-i-set-for-myself&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Headless.&lt;/strong&gt; No monitor, no keyboard, no desktop login. Everything over SSH.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Containers.&lt;/strong&gt; vLLM runs in podman. Nothing gets pip-installed on the host.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It has to survive a reboot.&lt;/strong&gt; A systemd service that starts at boot, before anyone logs in.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;It has to serve many agents.&lt;/strong&gt; My agents are the customers here, and there are a lot of them.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Like my &lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;DGX Spark project&lt;/a&gt;, I did most of this work with coding agents driving the terminal while I made the decisions. When something broke, we stopped and found out &lt;em&gt;why&lt;/em&gt; before changing anything. That habit paid off more than once on this box.&lt;/p&gt;
+&lt;h2 id=&#34;first-clear-the-deck&#34;&gt;
+  First, clear the deck
+  &lt;a class=&#34;heading-link&#34; href=&#34;#first-clear-the-deck&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The box was running LM Studio, serving a 120B model with an 8K context. It worked, but it was holding memory I needed, so it had to go. That freed up 69 GB of model files.&lt;/p&gt;
+&lt;p&gt;Here is a fun one: weeks later, after the package was long gone, the old LM Studio process was &lt;strong&gt;still running&lt;/strong&gt; on port 1234. The machine just had not been rebooted since before the uninstall. A reboot finally cleared it.&lt;/p&gt;
+&lt;h2 id=&#34;the-94-gb-surprise&#34;&gt;
+  The 94 GB surprise
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-94-gb-surprise&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;192 GB of unified memory. I checked what the GPU could actually use:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;rocm-smi --showmeminfo vram gtt
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;94 GiB&lt;/strong&gt; of GTT plus 4 GiB of VRAM. About half.&lt;/p&gt;
+&lt;p&gt;The limit comes from the kernel&amp;rsquo;s TTM &lt;code&gt;pages_limit&lt;/code&gt;, set in &lt;code&gt;/etc/modprobe.d/ttm.conf&lt;/code&gt;. On most machines you would go into the BIOS, or edit kernel parameters. AMD&amp;rsquo;s &amp;ldquo;rex&amp;rdquo; Linux image on this box doesn&amp;rsquo;t even have a &lt;code&gt;/etc/default/grub&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;It does have something better. A small helper, the same one AMD&amp;rsquo;s Halo Center app uses:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo /usr/libexec/amd-halo-box/ttm-config 90
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo reboot
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;After the reboot: &lt;strong&gt;169.7 GiB GTT + 4.0 GiB VRAM = 173.7 GiB&lt;/strong&gt; the GPU can address. The best part was that I could do this entirely over SSH without ever having to visit the BIOS.&lt;/p&gt;
+&lt;h2 id=&#34;picking-the-vllm-image&#34;&gt;
+  Picking the vLLM image
+  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-vllm-image&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;My first plan was the community image from kyuz0, &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;kyuz0/vllm-therock-gfx1151&lt;/code&gt;). It is a great starting point for Strix Halo: vLLM built on AMD&amp;rsquo;s &lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt; ROCm builds for &lt;code&gt;gfx1151&lt;/code&gt;. I pulled it, and I planned to run a 235B model quantized to fit. But when Qwen4 came out, my plans changed.&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt; needs vLLM 0.36 or newer, and the image I had was on 0.33. More important, running it well on this GPU needs kernels written for RDNA 3.5.&lt;/p&gt;
+&lt;p&gt;That is when I found Carlo Pasquale&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vLLM-AMD&lt;/code&gt;&lt;/a&gt;. It targets this exact hardware, the Ryzen AI Max+ 395 and 495, and builds on his fork of vLLM, &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt;, with native &lt;code&gt;gfx1151&lt;/code&gt; HIP/WMMA kernels for BF16 mixture-of-experts layers and for DFlash2 speculative decoding. It even has a tuned profile for Qwen4. That is a huge amount of work, and it is the reason this post exists.&lt;/p&gt;
+&lt;p&gt;I built it on the box:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone --depth 1 https://github.com/charlie12345/vLLM-AMD.git ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;cd ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;podman build --build-arg MAX_JOBS=16 --build-arg INSTALL_VLLM_ERNIE=0 \
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  -t localhost/vllm-strix:gfx1151 .
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;picking-the-model&#34;&gt;
+  Picking the model
+  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-model&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;With 170 GiB to work with, I didn&amp;rsquo;t have to quantize. So I didn&amp;rsquo;t.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; in full BF16: 105.9 GiB on disk. A 35B mixture-of-experts model with 3B active, hybrid attention, vision, tool calling and reasoning.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;RadixArk/Qwen4-35B-A3B-Dflash2&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; from RadixArk: a 0.74 GiB DFlash2 drafter for speculative decoding.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The memory budget:&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;What&lt;/th&gt;
+					&lt;th&gt;Size&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Model weights on the GPU, plus the drafter&lt;/td&gt;
+					&lt;td&gt;~73.5 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;N-gram embedding table, in host memory&lt;/td&gt;
+					&lt;td&gt;~41 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;KV cache (&lt;code&gt;KV_CACHE_GB=20&lt;/code&gt;)&lt;/td&gt;
+					&lt;td&gt;20 GiB, about 840K tokens&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;Left for the OS&lt;/td&gt;
+					&lt;td&gt;~10 GiB&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;On unified memory, &amp;ldquo;GPU memory&amp;rdquo; and &amp;ldquo;OS memory&amp;rdquo; are the same memory. I learned that the hard way on the Sparks, so this time I kept real headroom for the OS.&lt;/p&gt;
+&lt;h2 id=&#34;the-first-wall&#34;&gt;
+  The first wall
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-first-wall&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;An early start failed during model load.&lt;/p&gt;
+&lt;p&gt;The &lt;code&gt;vllm-strix&lt;/code&gt; profile has a memory guard, &lt;code&gt;strix-mem-guard&lt;/code&gt;, that keeps an 8 GiB floor free so the machine doesn&amp;rsquo;t freeze. One optional step, &lt;code&gt;VLLM_STRIX_MOE_BF16_PAD&lt;/code&gt;, re-allocates about 44 GiB of the MoE weights with a little padding. For a moment, both copies exist, and the guard stepped in.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;VLLM_STRIX_MOE_BF16_PAD=0
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;That skips the extra copy. It still runs the native BF16 MoE kernels, and the model loaded with about 10 GiB of host memory to spare.&lt;/p&gt;
+&lt;p&gt;The API came up at &lt;code&gt;http://&amp;lt;halo-host&amp;gt;:8000/v1&lt;/code&gt;. One request: &lt;strong&gt;22.9 tokens per second&lt;/strong&gt;. Four at once: &lt;strong&gt;42.7&lt;/strong&gt;. I wrote those numbers in the README. At that point, it felt like the system was finally stable. I thought I was done, but the 4 AM reboot proved otherwise.&lt;/p&gt;
+&lt;h2 id=&#34;the-4-am-reboot&#34;&gt;
+  The 4 AM reboot
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-4-am-reboot&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;A few days later, the service went down. At 4:08 in the morning, the box had rebooted itself.&lt;/p&gt;
+&lt;p&gt;It turns out AMD&amp;rsquo;s Halo Center has a desktop notifier that &lt;strong&gt;forces&lt;/strong&gt; security updates. When an update shows up, it starts a 5-day countdown, then a 30-minute grace period, and then it installs the update and reboots. It doesn&amp;rsquo;t care that a model server is running.&lt;/p&gt;
+&lt;p&gt;The notifier only runs inside a desktop login. And the desktop was logged in.&lt;/p&gt;
+&lt;h2 id=&#34;the-reboot-after-the-reboot&#34;&gt;
+  The reboot after the reboot
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-reboot-after-the-reboot&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;So I rebooted with nobody logged in, to prove the service comes back headless.&lt;/p&gt;
+&lt;p&gt;It did not. vLLM crash-looped with:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;RuntimeError: No CUDA GPUs are available
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;On ROCm, yes, it still says CUDA.&lt;/p&gt;
+&lt;p&gt;The GPU devices, &lt;code&gt;/dev/kfd&lt;/code&gt; and &lt;code&gt;/dev/dri/renderD128&lt;/code&gt;, belong to the &lt;code&gt;render&lt;/code&gt; group. My user wasn&amp;rsquo;t in it. Everything had worked so far &lt;strong&gt;only because I was logged into the desktop&lt;/strong&gt;, and the desktop session quietly granted my user access to the GPU. It turned out that without a desktop login, the user simply didn&amp;rsquo;t have the necessary permissions to access the GPU.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo usermod -aG render,video &amp;#34;$USER&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then a reboot with nobody logged in. The service came back on its own, and served again after about 150 seconds.&lt;/p&gt;
+&lt;p&gt;That also means nothing installs security updates while the box runs headless, so now I apply them on a schedule. I like that better anyway: I decide when the model server goes down.&lt;/p&gt;
+&lt;h2 id=&#34;the-benchmark-that-found-a-bug&#34;&gt;
+  The benchmark that found a bug
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-benchmark-that-found-a-bug&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I have a Grafana dashboard for this box, and I wanted to see the numbers in it. So I ran the benchmark at 1, 4 and 8 concurrent requests, through my LLM gateway (&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;), with every request named as its own agent.&lt;/p&gt;
+&lt;p&gt;1 and 4 looked fine. At 8, &lt;strong&gt;half of the requests failed&lt;/strong&gt; with HTTP 524.&lt;/p&gt;
+&lt;p&gt;524 is Cloudflare saying &amp;ldquo;the origin took longer than 100 seconds.&amp;rdquo; But the model wasn&amp;rsquo;t slow. The vLLM log told the real story:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 4 reqs, Waiting: 4 reqs
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;vLLM never ran more than four requests at a time. The other four waited in line, and Cloudflare gave up on them.&lt;/p&gt;
+&lt;p&gt;I had configured &lt;code&gt;--max-num-seqs 16&lt;/code&gt;. Here is the line from my podman quadlet:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;systemd splits &lt;code&gt;Environment=&lt;/code&gt; lines on spaces. So &lt;code&gt;EXTRA_ARGS&lt;/code&gt; became &lt;code&gt;--enable-prefix-caching&lt;/code&gt;, and &lt;code&gt;--max-num-seqs 16&lt;/code&gt; was silently dropped. The &lt;code&gt;vllm-strix&lt;/code&gt; profile&amp;rsquo;s default is 4. My &amp;ldquo;verified 4-way concurrency&amp;rdquo; had passed because 4 happened to be the limit.&lt;/p&gt;
+&lt;p&gt;The fix is two quotes:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=&amp;#34;EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16&amp;#34;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I also changed the benchmark script to stream its responses. A streaming response keeps bytes flowing, so a proxy with an idle timeout doesn&amp;rsquo;t cut off a long request.&lt;/p&gt;
+&lt;p&gt;Then I proved it. Sixteen requests at once, straight to vLLM:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 16 reqs, Waiting: 0 reqs
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;the-numbers&#34;&gt;
+  The numbers
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-numbers&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Every run went through the gateway, streaming, with the default prompt (about 1,000 to 1,800 output tokens per request):&lt;/p&gt;
+&lt;table&gt;
+	&lt;thead&gt;
+			&lt;tr&gt;
+					&lt;th&gt;Concurrent requests&lt;/th&gt;
+					&lt;th&gt;Wall time&lt;/th&gt;
+					&lt;th&gt;Output tokens&lt;/th&gt;
+					&lt;th&gt;Aggregate&lt;/th&gt;
+			&lt;/tr&gt;
+	&lt;/thead&gt;
+	&lt;tbody&gt;
+			&lt;tr&gt;
+					&lt;td&gt;1&lt;/td&gt;
+					&lt;td&gt;62 s&lt;/td&gt;
+					&lt;td&gt;1,443&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;23.4 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;4&lt;/td&gt;
+					&lt;td&gt;121 s&lt;/td&gt;
+					&lt;td&gt;5,858&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;48.3 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;8&lt;/td&gt;
+					&lt;td&gt;150 s&lt;/td&gt;
+					&lt;td&gt;9,631&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;64.2 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+			&lt;tr&gt;
+					&lt;td&gt;16&lt;/td&gt;
+					&lt;td&gt;199 s&lt;/td&gt;
+					&lt;td&gt;21,045&lt;/td&gt;
+					&lt;td&gt;&lt;strong&gt;105.7 tok/s&lt;/strong&gt;&lt;/td&gt;
+			&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Sixteen requests straight to vLLM, skipping the gateway, did &lt;strong&gt;107.3 tok/s&lt;/strong&gt;. The gateway costs almost nothing.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/grafana-16-concurrent.png&#34; alt=&#34;Grafana during the 16-concurrent run: 16 agents, 16 requests running and none waiting, a peak of 135.6 tok/s, and output tokens per agent stacked by agent&#34;&gt;&lt;/p&gt;
+&lt;p&gt;Each request slows down as you add more of them. A single request decodes at about 23 tok/s; with 16 at once, each one gets about 9. The total keeps going up, and that is the job of this box. It is the one that says yes when sixteen agents show up at once.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/grafana-all-runs.png&#34; alt=&#34;Grafana for the whole session: the direct 16-way check on the left, then the 1, 4, 8 and 16 concurrent runs through the gateway&#34;&gt;&lt;/p&gt;
+&lt;p&gt;If you look at Carlo&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM-AMD README&lt;/a&gt;, you&amp;rsquo;ll see bigger Qwen4 BF16 numbers. Those come from &lt;strong&gt;two&lt;/strong&gt; of these boxes connected over USB4, with different prompts. This is a single box with long, free-form answers. Both sets of numbers are accurate; they just reflect different configurations and use cases.&lt;/p&gt;
+&lt;h2 id=&#34;why-i-made-a-repo&#34;&gt;
+  Why I made a repo
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-made-a-repo&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;By the end I had a memory fix, a custom image, a podman quadlet, a group membership I would never have guessed, an update schedule, a benchmark script, and one very expensive pair of quotes.&lt;/p&gt;
+&lt;p&gt;So I wrote it down: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/setup.md&lt;/code&gt;:&lt;/strong&gt; every step, with what to check after each one.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/operations.md&lt;/code&gt;:&lt;/strong&gt; reboots, GPU access, security updates, logs, and a troubleshooting table with every failure in this post.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;deploy/&lt;/code&gt;:&lt;/strong&gt; the podman quadlet (with the quotes), a compose file, and every setting in one place.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code&gt;scripts/&lt;/code&gt;:&lt;/strong&gt; verify ROCm, download the model, serve, and benchmark (with streaming, and optional per-agent headers for a gateway).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;It was built and measured on one Halo Developer Platform. Other &lt;code&gt;gfx1151&lt;/code&gt; machines, like the Ryzen AI Max+ 395 mini PCs, use the same GPU, so most of it should carry over. The README says which parts are specific to the Halo box.&lt;/p&gt;
+&lt;h2 id=&#34;what-i-learned&#34;&gt;
+  What I learned
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-i-learned&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;The biggest surprise was that 192 GB of unified memory doesn&amp;rsquo;t mean the GPU can use all of it—mine actually started at only 94 GB.&lt;/li&gt;
+&lt;li&gt;I&amp;rsquo;m always amazed at how fast the community iterates. Stock images weren&amp;rsquo;t enough, but the work by kyuz0 and Carlo got me to the finish line. Use their work, credit it, and pin it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Test the reboot with nobody logged in.&lt;/strong&gt; A desktop session can hide missing permissions, and it can also be the thing that reboots your server.&lt;/li&gt;
+&lt;li&gt;Be careful with systemd &lt;code&gt;Environment=&lt;/code&gt; lines; if you don&amp;rsquo;t quote them, flags can be silently dropped, leaving you with a slower machine and no error message to explain why.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A benchmark that passes can still be wrong.&lt;/strong&gt; My 4-way test passed because 4 was the limit. Go one step past what you configured, and read the server&amp;rsquo;s own logs.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Write it down.&lt;/strong&gt; That is what the repo is for.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;If you have one of these boxes, or any &lt;code&gt;gfx1151&lt;/code&gt; machine, give it a try and let me know what breaks.&lt;/p&gt;
+&lt;h2 id=&#34;credits&#34;&gt;
+  Credits
+  &lt;a class=&#34;heading-link&#34; href=&#34;#credits&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;This work stands on other people&amp;rsquo;s work:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Carlo Pasquale&lt;/strong&gt; (&lt;a href=&#34;https://github.com/charlie12345&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;@charlie12345&lt;/a&gt;) for &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;vLLM-AMD&lt;/code&gt;&lt;/a&gt; and the &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt; fork: the &lt;code&gt;gfx1151&lt;/code&gt; kernels, the Qwen4 profile, the DFlash2 support, and the memory guard.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;kyuz0&lt;/strong&gt; for &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt;, the vLLM-on-Strix-Halo images I started with.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://github.com/vllm-project/vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM&lt;/a&gt;&lt;/strong&gt; project, and AMD&amp;rsquo;s &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;ROCm&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt;&lt;/strong&gt; teams.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Qwen&lt;/strong&gt; for &lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;, and &lt;strong&gt;RadixArk&lt;/strong&gt; for the &lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;DFlash2 drafter&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;&lt;/strong&gt; project, for the gateway in front of it all.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;see-also&#34;&gt;
+  See also
+  &lt;a class=&#34;heading-link&#34; href=&#34;#see-also&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;dashaun/amd-halo-vllm-rocm&lt;/a&gt;: the repo with the setup guide, quadlet, scripts and results.&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;Two DGX Sparks, One Model&lt;/a&gt;: the fast machines in the same fleet.&lt;/li&gt;
+&lt;/ul&gt;
+</description>
+        </item>
+        
+        <item>
+            <title>Self-Hosting Kev: A TypeSafe-SystemOne Decision Model on My Own GPU</title>
+            <link>https://dashaun.com/posts/self-hosting-kev-systemone/</link>
+            <pubDate>Wed, 30 Sep 2026 09:00:00 -0500</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/self-hosting-kev-systemone/</guid>
+            <description>&lt;h1 id=&#34;self-hosting-kev-a-typesafe-systemone-decision-model-on-my-own-gpu&#34;&gt;
+  Self-Hosting Kev: A TypeSafe-SystemOne Decision Model on My Own GPU
+  &lt;a class=&#34;heading-link&#34; href=&#34;#self-hosting-kev-a-typesafe-systemone-decision-model-on-my-own-gpu&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h1&gt;
+&lt;p&gt;I was really interested in &lt;a href=&#34;https://typesafe.ai/blog/introducing-system-one-models-and-jev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Jev when it came out&lt;/a&gt;. A &amp;ldquo;System One&amp;rdquo; model that
+answers typed questions with calibrated probabilities instead of generating
+text — no chat, no prose, just decisions. The Spring team added support for
+Jev within a week of it being released:&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;https://spring.io/blog/2026/09/21/spring-ai-typesafe-structured-judgment&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI: TypeSafe structured judgment&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;But I like things local. I have my own resources, and I don&amp;rsquo;t like training
+other people&amp;rsquo;s models with my data. So when &lt;a href=&#34;https://github.com/jaredpalmer/kev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Kev&lt;/a&gt;
+came out exposing the exact same API as Jev — TypeSafe&amp;rsquo;s &lt;code&gt;POST /v1/systemone&lt;/code&gt;
+contract — it was an easier drop-in replacement than anything else. Laya and
+the other open System One models are following the same API, which makes the
+whole category swappable.&lt;/p&gt;
+&lt;h2 id=&#34;what-a-system-one-request-looks-like&#34;&gt;
+  What a System One request looks like
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-a-system-one-request-looks-like&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;You send a shared &lt;code&gt;state&lt;/code&gt; plus a map of typed questions. No system prompt, no
+output schema gymnastics — the model returns a probability distribution per
+question, in one forward pass:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/systemone-roundtrip.svg&#34; alt=&#34;System One round-trip: typed questions in, calibrated answers out&#34;&gt;&lt;/p&gt;
+&lt;p&gt;No text is generated, so your code can route on the probabilities directly:
+automate the confident cases, hand the rest to a person.&lt;/p&gt;
+&lt;h2 id=&#34;why-kev-instead-of-the-hosted-jev&#34;&gt;
+  Why Kev instead of the hosted Jev
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-kev-instead-of-the-hosted-jev&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Kev is a &lt;a href=&#34;https://github.com/jaredpalmer/kev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;LoRA adapter plus a pointer head&lt;/a&gt;
+on a frozen Qwen3.5-4B-Base. The adapter and head are Apache-2.0, the base is
+Apache-2.0, and the whole thing serves TypeSafe&amp;rsquo;s &lt;code&gt;/v1/systemone&lt;/code&gt; contract.
+That means the same TypeSafe client code I&amp;rsquo;d use for Jev points at my own box:&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/same-client-two-homes.svg&#34; alt=&#34;Same client, two homes: the TypeSafe client pointed at local Kev instead of hosted Jev&#34;&gt;&lt;/p&gt;
+&lt;p&gt;That drop-in nature is exactly why I started with Kev. I&amp;rsquo;ll deploy Laya too,
+but when I started, Kev was the easiest path because it exposed the same API
+as Jev.&lt;/p&gt;
+&lt;h2 id=&#34;what-i-use-it-for&#34;&gt;
+  What I use it for
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-i-use-it-for&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I&amp;rsquo;m already using Kev to evaluate and judge summaries generated by other
+models, for my &lt;a href=&#34;https://github.com/dashaun-tanzu/recent-cve-news&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;recent-cve-news&lt;/a&gt;
+project: one model writes, Kev decides whether the write-up is good enough to
+publish. A typed &lt;code&gt;noul&lt;/code&gt; for &amp;ldquo;is this complete?&amp;rdquo; and a &lt;code&gt;score&lt;/code&gt; for quality —
+judged on my own GPU, no training data leaving my house.&lt;/p&gt;
+&lt;p&gt;I&amp;rsquo;m aware of this version of Kev&amp;rsquo;s limitations (it documents them itself):
+training used states of up to 384 tokens, date arithmetic is unreliable
+without the &lt;code&gt;KEV_DATE_FACTS&lt;/code&gt; preprocessor, knowledge is set by the base model,
+and changing option order can change an answer. So I added constraints to fit
+within its parameters — bounded contexts, dates rendered as day counts, and
+stable option ordering.&lt;/p&gt;
+&lt;h2 id=&#34;the-deployment&#34;&gt;
+  The deployment
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-deployment&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Still a big fan of Docker and Docker Compose. This is my default approach —
+one command, reboot safe:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone https://github.com/dashaun/kev-poc
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020&#34;&gt;cd&lt;/span&gt; kev-poc
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;docker compose up --build -d
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The container runs the maker&amp;rsquo;s own &lt;code&gt;kev.serve&lt;/code&gt; server, not vLLM. That&amp;rsquo;s a
+deliberate choice: Kev is a pointer head on a frozen Qwen base, and the
+SystemOne &lt;code&gt;/v1/systemone&lt;/code&gt; contract isn&amp;rsquo;t servable by vLLM or the SystemOne
+llama.cpp fork. &lt;code&gt;kev.serve&lt;/code&gt; is the intended runtime.&lt;/p&gt;
+&lt;p&gt;&lt;img src=&#34;images/kev-architecture.svg&#34; alt=&#34;kev-poc deployment architecture&#34;&gt;&lt;/p&gt;
+&lt;h2 id=&#34;try-it&#34;&gt;
+  Try it
+  &lt;a class=&#34;heading-link&#34; href=&#34;#try-it&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The repo is self-contained and the README has curl and TypeSafe SDK examples:&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;curl -s localhost:8008/v1/systemone -H &amp;#39;content-type: application/json&amp;#39; -d &amp;#39;{
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  &amp;#34;state&amp;#34;: &amp;#34;Shoes arrived two weeks late and in the wrong size. Also two charges.&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  &amp;#34;model&amp;#34;: &amp;#34;kev-latest&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  &amp;#34;questions&amp;#34;: {
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &amp;#34;department&amp;#34;:  {&amp;#34;type&amp;#34;: &amp;#34;choice&amp;#34;, &amp;#34;instructions&amp;#34;: &amp;#34;Which team?&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                    &amp;#34;criteria&amp;#34;: {&amp;#34;returns&amp;#34;: &amp;#34;Exchanges, refunds&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                                 &amp;#34;shipping&amp;#34;: &amp;#34;Delivery status&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                                 &amp;#34;billing&amp;#34;: &amp;#34;Charges, invoices&amp;#34;}},
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &amp;#34;escalate&amp;#34;:    {&amp;#34;type&amp;#34;: &amp;#34;noul&amp;#34;, &amp;#34;instructions&amp;#34;: &amp;#34;Urgent human attention?&amp;#34;},
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &amp;#34;frustration&amp;#34;: {&amp;#34;type&amp;#34;: &amp;#34;score&amp;#34;, &amp;#34;instructions&amp;#34;: &amp;#34;How frustrated?&amp;#34;,
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;                    &amp;#34;criteria&amp;#34;: [&amp;#34;Calm&amp;#34;, &amp;#34;Frustrated&amp;#34;, &amp;#34;Very angry&amp;#34;]}
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  }}&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Public repo: &lt;a href=&#34;https://github.com/dashaun/kev-poc&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/dashaun/kev-poc&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;I hope it&amp;rsquo;s easy enough for others to use and get started quickly. If not, it&amp;rsquo;s
+still valuable for me — this is my default approach.&lt;/p&gt;
+&lt;h2 id=&#34;note&#34;&gt;
+  Note
+  &lt;a class=&#34;heading-link&#34; href=&#34;#note&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Ollama added support for System One models, and I&amp;rsquo;ve also just installed
+&lt;strong&gt;Nimble 9B&lt;/strong&gt; — another drop-in for the same &lt;code&gt;/v1/systemone&lt;/code&gt; contract.&lt;/p&gt;
+</description>
+        </item>
+        
+        <item>
+            <title>From Ollama to vLLM on an RTX 5090</title>
+            <link>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</link>
+            <pubDate>Tue, 22 Sep 2026 12:09:27 -0500</pubDate>
+            <author>dashaun@dashaun.com (DaShaun Carter)</author>
+            <guid>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</guid>
+            <description>&lt;h1 id=&#34;from-ollama-to-vllm-on-an-rtx-5090&#34;&gt;
+  From Ollama to vLLM on an RTX 5090
+  &lt;a class=&#34;heading-link&#34; href=&#34;#from-ollama-to-vllm-on-an-rtx-5090&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h1&gt;
+&lt;p&gt;I run a couple of DGX Sparks with DeepSeek via vLLM and Ray. The RTX 5090 box (kintsugi) was still on Ollama. That split stopped making sense once my agent workflows outgrew what Ollama does well.&lt;/p&gt;
+&lt;h2 id=&#34;why-i-left-ollama&#34;&gt;
+  Why I left Ollama
+  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-left-ollama&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Ollama is fine for one user and one chat. My multi-agent workflows fire dozens of concurrent requests, and Ollama serializes them behind a single model slot. Queues form, latency climbs, and agents stall waiting on each other.&lt;/p&gt;
+&lt;p&gt;vLLM does continuous batching. Requests arrive, get packed into the same forward pass, and everyone gets a turn. Same GPU, but the pipeline stays busy.&lt;/p&gt;
+
+
+&lt;svg viewBox=&#34;0 0 760 420&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Ollama queues requests, vLLM batches them&#34;&gt;
+  &lt;rect width=&#34;760&#34; height=&#34;420&#34; fill=&#34;#ffffff&#34;/&gt;
+  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Multi-agent load&lt;/text&gt;
+
+  &lt;!-- Ollama panel --&gt;
+  &lt;rect x=&#34;24&#34; y=&#34;44&#34; width=&#34;336&#34; height=&#34;340&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;192&#34; y=&#34;70&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;Ollama&lt;/text&gt;
+
+  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; text-anchor=&#34;middle&#34; fill=&#34;#24292f&#34;&gt;
+    &lt;rect x=&#34;44&#34; y=&#34;96&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;0.4s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;116&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;0.4s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 1&lt;/text&gt;
+    &lt;rect x=&#34;44&#34; y=&#34;136&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.0s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;156&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.0s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 2&lt;/text&gt;
+    &lt;rect x=&#34;44&#34; y=&#34;176&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.6s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;196&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.6s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 3&lt;/text&gt;
+    &lt;rect x=&#34;44&#34; y=&#34;216&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;2.2s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;236&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;2.2s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 4&lt;/text&gt;
+  &lt;/g&gt;
+  &lt;text x=&#34;99&#34; y=&#34;268&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;queue grows&lt;/text&gt;
+
+  &lt;path d=&#34;M 154 200 H 208&#34; stroke=&#34;#d1242f&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+
+  &lt;rect x=&#34;208&#34; y=&#34;140&#34; width=&#34;136&#34; height=&#34;120&#34; rx=&#34;10&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; stroke-width=&#34;2&#34;/&gt;
+  &lt;text x=&#34;276&#34; y=&#34;186&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;model slot&lt;/text&gt;
+  &lt;text x=&#34;276&#34; y=&#34;206&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;one at a time&lt;/text&gt;
+  &lt;text x=&#34;276&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#d1242f&#34;&gt;1 / N served&lt;/text&gt;
+
+  &lt;!-- vLLM panel --&gt;
+  &lt;rect x=&#34;400&#34; y=&#34;44&#34; width=&#34;336&#34; height=&#34;340&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;568&#34; y=&#34;70&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#1a7f37&#34;&gt;vLLM&lt;/text&gt;
+
+  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; text-anchor=&#34;middle&#34; fill=&#34;#24292f&#34;&gt;
+    &lt;rect x=&#34;420&#34; y=&#34;96&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;116&#34;&gt;req 1&lt;/text&gt;
+    &lt;rect x=&#34;420&#34; y=&#34;136&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;156&#34;&gt;req 2&lt;/text&gt;
+    &lt;rect x=&#34;420&#34; y=&#34;176&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;196&#34;&gt;req 3&lt;/text&gt;
+  &lt;/g&gt;
+  &lt;text x=&#34;475&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;in parallel&lt;/text&gt;
+
+  &lt;path d=&#34;M 530 111 C 552 111 552 140 560 140&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+  &lt;path d=&#34;M 530 151 C 552 151 552 160 560 160&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+  &lt;path d=&#34;M 530 191 C 552 191 552 180 560 180&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+
+  &lt;rect x=&#34;560&#34; y=&#34;130&#34; width=&#34;160&#34; height=&#34;120&#34; rx=&#34;10&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34;/&gt;
+  &lt;text x=&#34;640&#34; y=&#34;176&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;engine&lt;/text&gt;
+  &lt;text x=&#34;640&#34; y=&#34;196&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;batch&lt;/text&gt;
+  &lt;rect x=&#34;578&#34; y=&#34;212&#34; width=&#34;124&#34; height=&#34;8&#34; rx=&#34;4&#34; fill=&#34;#d0d7de&#34;/&gt;
+  &lt;rect x=&#34;578&#34; y=&#34;212&#34; width=&#34;20&#34; height=&#34;8&#34; rx=&#34;4&#34; fill=&#34;#1a7f37&#34;&gt;&lt;animate attributeName=&#34;width&#34; values=&#34;20;124;20&#34; dur=&#34;2.5s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
+  &lt;text x=&#34;640&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;3 / 3 concurrent&lt;/text&gt;
+&lt;/svg&gt;
+
+&lt;h2 id=&#34;the-box-before&#34;&gt;
+  The box before
+  &lt;a class=&#34;heading-link&#34; href=&#34;#the-box-before&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;kintsugi ran Ollama with eleven models: a few Qwen sizes, Llama 3.x, Phi-4, Granite, an embedding model, and two FLUX diffusion models. The FLUX models moved to a 4090 / M4 because vLLM does not serve diffusion image models. It serves LLMs.&lt;/p&gt;
+&lt;h2 id=&#34;picking-a-model&#34;&gt;
+  Picking a model
+  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-a-model&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;For a 32 GB card the sweet spot is a MoE with sparse active params: fast because only a slice of the network runs per token, small enough to quantize into the card. That pointed at Qwen3-Coder-30B-A3B (30B total, 3.3B active).&lt;/p&gt;
+&lt;p&gt;Then the quantization decision.&lt;/p&gt;
+
+
+&lt;svg viewBox=&#34;0 0 760 300&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Model quantization decision&#34;&gt;
+  &lt;rect width=&#34;760&#34; height=&#34;300&#34; fill=&#34;#ffffff&#34;/&gt;
+  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Qwen3-Coder-30B-A3B on 32 GB&lt;/text&gt;
+  &lt;text x=&#34;24&#34; y=&#34;48&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;30B total · 3.3B active · MoE&lt;/text&gt;
+
+  &lt;!-- row 1: official AWQ --&gt;
+  &lt;rect x=&#34;24&#34; y=&#34;66&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;48&#34; y=&#34;90&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Official AWQ&lt;/text&gt;
+  &lt;text x=&#34;48&#34; y=&#34;110&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;gated · needs HF token and license&lt;/text&gt;
+  &lt;text x=&#34;668&#34; y=&#34;102&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;20&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;✗&lt;/text&gt;
+
+  &lt;!-- row 2: official FP8 --&gt;
+  &lt;rect x=&#34;24&#34; y=&#34;134&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;48&#34; y=&#34;158&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Official FP8&lt;/text&gt;
+  &lt;text x=&#34;48&#34; y=&#34;178&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;~30.5 GB weights · no KV cache headroom in 32 GB&lt;/text&gt;
+  &lt;text x=&#34;668&#34; y=&#34;170&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;20&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;✗&lt;/text&gt;
+
+  &lt;!-- row 3: chosen --&gt;
+  &lt;rect x=&#34;24&#34; y=&#34;202&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#f6fff8&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34;/&gt;
+  &lt;text x=&#34;48&#34; y=&#34;226&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;cyankiwi INT4&lt;/text&gt;
+  &lt;text x=&#34;48&#34; y=&#34;246&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;open · ~16 GB · auto-detected (compressed-tensors)&lt;/text&gt;
+  &lt;rect x=&#34;620&#34; y=&#34;214&#34; width=&#34;96&#34; height=&#34;28&#34; rx=&#34;14&#34; fill=&#34;#1a7f37&#34;/&gt;
+  &lt;text x=&#34;668&#34; y=&#34;233&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;chosen&lt;/text&gt;
+  &lt;path d=&#34;M 648 270 l 12 12 l 22 -22&#34; fill=&#34;none&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;3&#34; stroke-linecap=&#34;round&#34; stroke-linejoin=&#34;round&#34; pathLength=&#34;1&#34; stroke-dasharray=&#34;1 1&#34; stroke-dashoffset=&#34;1&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;1&#34; to=&#34;0&#34; dur=&#34;0.5s&#34; begin=&#34;1s&#34; fill=&#34;freeze&#34;/&gt;&lt;/path&gt;
+&lt;/svg&gt;
+
+&lt;p&gt;I serve one model, no swap logic. vLLM keeps weights in VRAM for the life of the process, so unlike Ollama there is no load and unload. With one model that is exactly what I want.&lt;/p&gt;
+&lt;h2 id=&#34;how-it-runs&#34;&gt;
+  How it runs
+  &lt;a class=&#34;heading-link&#34; href=&#34;#how-it-runs&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The repo is self-contained: a compose file, a setup script, and a systemd unit. &lt;code&gt;sudo ./scripts/setup.sh&lt;/code&gt; installs Docker and the NVIDIA Container Toolkit if missing, wires the nvidia runtime, installs the unit, and starts the stack. The unit plus &lt;code&gt;restart: unless-stopped&lt;/code&gt; mean the box comes back serving after a reboot.&lt;/p&gt;
+&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone https://github.com/dashaun/rtx5090-vllm
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020&#34;&gt;cd&lt;/span&gt; rtx5090-vllm
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo ./scripts/setup.sh
+&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;curl localhost:8000/v1/models
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
+
+&lt;svg viewBox=&#34;0 0 760 400&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;kintsugi architecture&#34;&gt;
+  &lt;rect width=&#34;760&#34; height=&#34;400&#34; fill=&#34;#ffffff&#34;/&gt;
+  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agents&lt;/text&gt;
+
+  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34;&gt;
+    &lt;rect x=&#34;24&#34; y=&#34;44&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+    &lt;text x=&#34;89&#34; y=&#34;68&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
+    &lt;text x=&#34;89&#34; y=&#34;86&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;Cline&lt;/text&gt;
+    &lt;rect x=&#34;24&#34; y=&#34;116&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+    &lt;text x=&#34;89&#34; y=&#34;140&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
+    &lt;text x=&#34;89&#34; y=&#34;158&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;LangChain&lt;/text&gt;
+    &lt;rect x=&#34;24&#34; y=&#34;188&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+    &lt;text x=&#34;89&#34; y=&#34;212&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
+    &lt;text x=&#34;89&#34; y=&#34;230&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;Qwen Code&lt;/text&gt;
+  &lt;/g&gt;
+
+  &lt;g stroke=&#34;#0969da&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;
+    &lt;path d=&#34;M 154 72 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+    &lt;path d=&#34;M 154 144 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+    &lt;path d=&#34;M 154 216 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+  &lt;/g&gt;
+
+  &lt;rect x=&#34;300&#34; y=&#34;40&#34; width=&#34;250&#34; height=&#34;320&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;425&#34; y=&#34;66&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;vLLM · Docker&lt;/text&gt;
+
+  &lt;rect x=&#34;322&#34; y=&#34;84&#34; width=&#34;206&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#0969da&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;425&#34; y=&#34;106&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#0969da&#34;&gt;API server&lt;/text&gt;
+  &lt;text x=&#34;425&#34; y=&#34;124&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;POST /v1/chat/completions&lt;/text&gt;
+
+  &lt;rect x=&#34;322&#34; y=&#34;164&#34; width=&#34;206&#34; height=&#34;64&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;425&#34; y=&#34;186&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Engine&lt;/text&gt;
+  &lt;text x=&#34;425&#34; y=&#34;204&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;continuous batching&lt;/text&gt;
+  &lt;rect x=&#34;340&#34; y=&#34;214&#34; width=&#34;170&#34; height=&#34;6&#34; rx=&#34;3&#34; fill=&#34;#d0d7de&#34;/&gt;
+  &lt;rect x=&#34;340&#34; y=&#34;214&#34; width=&#34;20&#34; height=&#34;6&#34; rx=&#34;3&#34; fill=&#34;#0969da&#34;&gt;&lt;animate attributeName=&#34;width&#34; values=&#34;20;170;20&#34; dur=&#34;3s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
+
+  &lt;rect x=&#34;322&#34; y=&#34;252&#34; width=&#34;206&#34; height=&#34;64&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;text x=&#34;425&#34; y=&#34;274&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;qwen3-coder&lt;/text&gt;
+  &lt;text x=&#34;425&#34; y=&#34;292&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;30B-A3B · INT4 · 16 GB&lt;/text&gt;
+
+  &lt;g stroke=&#34;#24292f&#34; stroke-width=&#34;2&#34; fill=&#34;none&#34;&gt;
+    &lt;path d=&#34;M 425 140 V 164&#34;/&gt;
+    &lt;path d=&#34;M 425 228 V 252&#34;/&gt;
+    &lt;path d=&#34;M 528 284 H 590&#34;/&gt;
+  &lt;/g&gt;
+
+  &lt;rect x=&#34;590&#34; y=&#34;120&#34; width=&#34;150&#34; height=&#34;130&#34; rx=&#34;12&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
+  &lt;rect x=&#34;590&#34; y=&#34;120&#34; width=&#34;150&#34; height=&#34;130&#34; rx=&#34;12&#34; fill=&#34;none&#34; stroke=&#34;#0969da&#34; stroke-width=&#34;2&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; values=&#34;0.3;1;0.3&#34; dur=&#34;2s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
+  &lt;text x=&#34;665&#34; y=&#34;146&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;RTX 5090&lt;/text&gt;
+  &lt;g fill=&#34;#0969da&#34;&gt;
+    &lt;rect x=&#34;612&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+    &lt;rect x=&#34;640&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+    &lt;rect x=&#34;668&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+    &lt;rect x=&#34;612&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+    &lt;rect x=&#34;640&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+    &lt;rect x=&#34;668&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
+  &lt;/g&gt;
+  &lt;text x=&#34;665&#34; y=&#34;238&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;32 GB&lt;/text&gt;
+
+  &lt;path d=&#34;M 590 300 C 500 340, 320 340, 154 240&#34; fill=&#34;none&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;1.2s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
+  &lt;text x=&#34;330&#34; y=&#34;362&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#1a7f37&#34;&gt;tokens back to agents&lt;/text&gt;
+
+  &lt;text x=&#34;24&#34; y=&#34;382&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;kintsugi · Ubuntu · systemd restarts it on boot&lt;/text&gt;
+&lt;/svg&gt;
+
+&lt;h2 id=&#34;what-bit-us&#34;&gt;
+  What bit us
+  &lt;a class=&#34;heading-link&#34; href=&#34;#what-bit-us&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Everything looked simple until it ran. Four problems, each with a clear cause once we found it.&lt;/p&gt;
+
+
+&lt;svg viewBox=&#34;0 0 760 500&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Deployment problems and fixes&#34;&gt;
+  &lt;rect width=&#34;760&#34; height=&#34;500&#34; fill=&#34;#ffffff&#34;/&gt;
+  &lt;line x1=&#34;60&#34; y1=&#34;80&#34; x2=&#34;60&#34; y2=&#34;440&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;3&#34; pathLength=&#34;1&#34; stroke-dasharray=&#34;1 1&#34; stroke-dashoffset=&#34;1&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;1&#34; to=&#34;0&#34; dur=&#34;1.6s&#34; fill=&#34;freeze&#34;/&gt;&lt;/line&gt;
+
+  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34;&gt;
+    &lt;!-- item 1 --&gt;
+    &lt;circle cx=&#34;60&#34; cy=&#34;96&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;101&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;1&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;88&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;nvidia-smi fails&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;108&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: driver updated, kernel module stale, box up 10 days&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;126&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: reboot&lt;/text&gt;
+
+    &lt;!-- item 2 --&gt;
+    &lt;circle cx=&#34;60&#34; cy=&#34;196&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;201&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;2&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;188&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;unknown or invalid runtime name: nvidia&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;208&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: rootless vs system Docker; daemon.json not reloaded&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;226&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: target system daemon, systemctl restart docker&lt;/text&gt;
+
+    &lt;!-- item 3 --&gt;
+    &lt;circle cx=&#34;60&#34; cy=&#34;296&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;301&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;3&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;288&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;compressed-tensors does not match awq&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;308&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: model is INT4 compressed-tensors despite the AWQ name&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;326&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: drop --quantization awq, let vLLM read the config&lt;/text&gt;
+
+    &lt;!-- item 4 --&gt;
+    &lt;circle cx=&#34;60&#34; cy=&#34;396&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;401&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;4&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;388&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;17 GB of weights in a literal ~ dir&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;408&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: Compose does not expand ~ in volume paths&lt;/text&gt;
+    &lt;text x=&#34;96&#34; y=&#34;426&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: mount ./.cache/huggingface relative to the project&lt;/text&gt;
+  &lt;/g&gt;
+&lt;/svg&gt;
+
+&lt;ol&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;code&gt;nvidia-smi&lt;/code&gt; failed with a driver/library mismatch. The driver had been updated, the kernel module was stale, and the box had been up for ten days. Fix: reboot.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;&lt;code&gt;docker compose up&lt;/code&gt; died with &amp;ldquo;unknown or invalid runtime name: nvidia&amp;rdquo;. The box runs rootless Docker as the user context, but the systemd unit talks to the system daemon. The daemon had a daemon.json declaring the nvidia runtime that it was not loading. Fix: restart Docker and target the system daemon. Rootless Docker is not supported by this setup, and that is now documented.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;vLLM crashed on startup: the model config says compressed-tensors, and I had forced &lt;code&gt;--quantization awq&lt;/code&gt;. The &amp;ldquo;AWQ&amp;rdquo; in the repo name lied. Fix: delete the flag and let vLLM read the config.&lt;/p&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;p&gt;A few days in I found 17 GB of model weights inside a directory literally named &lt;code&gt;~&lt;/code&gt;. Compose does not expand &lt;code&gt;~&lt;/code&gt; in volume paths, so the cache mount created a literal directory. Fix: mount &lt;code&gt;./.cache/huggingface&lt;/code&gt;, which Compose resolves relative to the project. The cache is gitignored, so the repo stays clean.&lt;/p&gt;
+&lt;/li&gt;
+&lt;/ol&gt;
+&lt;h2 id=&#34;decisions-that-stuck&#34;&gt;
+  Decisions that stuck
+  &lt;a class=&#34;heading-link&#34; href=&#34;#decisions-that-stuck&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;System Docker, not rootless, for the service. The systemd unit runs compose as root, and rootless Docker ignores /etc/docker/daemon.json.&lt;/li&gt;
+&lt;li&gt;compressed-tensors INT4 over a gated AWQ build and an FP8 build that does not fit.&lt;/li&gt;
+&lt;li&gt;One model, no swap. A second model means a second compose service, not Ollama-style load and unload.&lt;/li&gt;
+&lt;li&gt;Model cache in the repo under &lt;code&gt;.cache&lt;/code&gt;, so &lt;code&gt;git pull&lt;/code&gt; plus a restart updates the stack without re-downloading weights.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&#34;where-it-landed&#34;&gt;
+  Where it landed
+  &lt;a class=&#34;heading-link&#34; href=&#34;#where-it-landed&#34;&gt;
+    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
+    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
+  &lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Public repo: &lt;a href=&#34;https://github.com/dashaun/rtx5090-vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/dashaun/rtx5090-vllm&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;An OpenAI-compatible endpoint at &lt;code&gt;http://kintsugi:8000/v1&lt;/code&gt; serving &lt;code&gt;qwen3-coder&lt;/code&gt;. Point Spring AI or your favorite agent harness at it. Ollama is uninstalled and its ~94 GB of models are gone from the box.&lt;/p&gt;
+&lt;p&gt;If you have outgrown Ollama, clone it and take it for a spin. The setup script is the whole story: one command, reboot safe.&lt;/p&gt;
+</description>
+        </item>
+        
+    </channel>
+</rss>

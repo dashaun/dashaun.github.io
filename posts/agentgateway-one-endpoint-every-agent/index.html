@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <title>
+  One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models · DaShaun
+</title>
+  <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+
+
+
+
+<meta name="author" content="DaShaun Carter">
+<meta name="description" content="I try a new model almost every week, and I was tired of reconfiguring every agent each time. agentgateway gives all of my agents one endpoint, one identity each, and one place to see which agent is spending tokens on which model.">
+<meta name="keywords" content="dashaun,blog,developer,personal">
+<meta name="fediverse:creator" content="" />
+
+
+	<meta name="twitter:card" content="summary_large_image">
+	<meta name="twitter:image" content="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/images/feature.png">
+	<meta name="twitter:title" content="One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models">
+	<meta name="twitter:description" content="I try a new model almost every week, and I was tired of reconfiguring every agent each time. agentgateway gives all of my agents one endpoint, one identity each, and one place to see which agent is spending tokens on which model.">
+
+<meta property="og:url" content="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/">
+	<meta property="og:site_name" content="DaShaun">
+	<meta property="og:title" content="One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models">
+	<meta property="og:description" content="I try a new model almost every week, and I was tired of reconfiguring every agent each time. agentgateway gives all of my agents one endpoint, one identity each, and one place to see which agent is spending tokens on which model.">
+	<meta property="og:locale" content="en_us">
+	<meta property="og:type" content="article">
+		<meta property="article:section" content="posts">
+		<meta property="article:published_time" content="2026-12-15T09:00:00-06:00">
+		<meta property="article:modified_time" content="2026-12-15T10:03:19-06:00">
+		<meta property="article:tag" content="Agentgateway">
+		<meta property="article:tag" content="Llm-Gateway">
+		<meta property="article:tag" content="Agents">
+		<meta property="article:tag" content="Spring-Ai">
+		<meta property="article:tag" content="Observability">
+		<meta property="article:tag" content="Grafana">
+		<meta property="og:image" content="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/images/feature.png">
+
+
+
+
+<link rel="canonical" href="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/">
+
+
+<link rel="preload" href="https://dashaun.com/fonts/fa-brands-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="https://dashaun.com/fonts/fa-solid-900.woff2" as="font" type="font/woff2" crossorigin>
+
+
+  
+  
+  <link rel="stylesheet" href="https://dashaun.com/css/coder.min.07092c1350ffd254998dc43a44ae96e617d14af4df4602626878df89189c5e1a.css" integrity="sha256-BwksE1D/0lSZjcQ6RK6W5hfRSvTfRgJiaHjfiRicXho=" crossorigin="anonymous" media="screen" />
+
+
+
+
+
+
+
+
+ 
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/books.min.b87f3c1ea0499269b841b08ad51be908f3793ba89b688237b3fb62096fb0979c.css" integrity="sha256-uH88HqBJkmm4QbCK1RvpCPN5O6ibaII3s/tiCW&#43;wl5w=" crossorigin="anonymous" media="screen" />
+  
+
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/work.min.cafb65264399774bb3cdb8a0243976c1338e83771f6ce61b87bb53a31e0a6992.css" integrity="sha256-yvtlJkOZd0uzzbigJDl2wTOOg3cfbOYbh7tTox4KaZI=" crossorigin="anonymous" media="screen" />
+  
+
+  
+    
+    <link rel="stylesheet" href="https://dashaun.com/css/img-fix.min.e21dc1566e151ac8e4c92c09a96fd84d6caa2140c97c30a3cd3a50d53b2948c1.css" integrity="sha256-4h3BVm4VGsjkySwJqW/YTWyqIUDJfDCjzTpQ1TspSME=" crossorigin="anonymous" media="screen" />
+  
+
+
+
+
+
+<link rel="icon" type="image/svg+xml" href="https://dashaun.com/images/favicon.svg" sizes="any">
+<link rel="icon" type="image/png" href="https://dashaun.com/img/favicon-32x32.png" sizes="32x32">
+<link rel="icon" type="image/png" href="https://dashaun.com/img/favicon-16x16.png" sizes="16x16">
+
+<link rel="apple-touch-icon" href="https://dashaun.com/images/apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="https://dashaun.com/images/apple-touch-icon.png">
+
+<link rel="manifest" href="https://dashaun.com/site.webmanifest">
+<link rel="mask-icon" href="https://dashaun.com/images/safari-pinned-tab.svg" color="#5bbad5">
+
+
+
+
+
+
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"DaShaun Carter","sameAs":["https://github.com/dashaun/","https://github.com/dashaun-tanzu/","https://dashaun.cloud","https://gitlab.com/dashaun/","https://www.linkedin.com/in/dashaun/","https://bsky.app/profile/dashaun.com","https://foojay.social/@dashaun","https://www.tiktok.com/@javagrunt","https://x.com/dashaun/","https://stackoverflow.com/users/307795/dashaun","https://twitch.tv/javagrunt","https://www.youtube.com/@coffeesoftware","https://www.youtube.com/@dashaun","https://hub.docker.com/u/dashaun","https://calendly.com/dashaun"],"url":"https://dashaun.com/"},"dateModified":"2026-12-15T10:03:19-06:00","datePublished":"2026-12-15T09:00:00-06:00","description":"I try a new model almost every week, and I was tired of reconfiguring every agent each time. agentgateway gives all of my agents one endpoint, one identity each, and one place to see which agent is spending tokens on which model.","headline":"One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models","image":"https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/images/feature.png","inLanguage":"en-us","keywords":"agentgateway, llm-gateway, agents, spring-ai, observability, grafana, opentelemetry, kubernetes, cloud-foundry, vllm, ollama, homelab","mainEntityOfPage":{"@id":"https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/","@type":"WebPage"},"publisher":{"@type":"Person","name":"DaShaun Carter","sameAs":["https://github.com/dashaun/","https://github.com/dashaun-tanzu/","https://dashaun.cloud","https://gitlab.com/dashaun/","https://www.linkedin.com/in/dashaun/","https://bsky.app/profile/dashaun.com","https://foojay.social/@dashaun","https://www.tiktok.com/@javagrunt","https://x.com/dashaun/","https://stackoverflow.com/users/307795/dashaun","https://twitch.tv/javagrunt","https://www.youtube.com/@coffeesoftware","https://www.youtube.com/@dashaun","https://hub.docker.com/u/dashaun","https://calendly.com/dashaun"],"url":"https://dashaun.com/"},"url":"https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/"}</script>
+
+</head>
+
+
+
+
+<body class="preload-transitions colorscheme-light">
+  
+<div class="float-container">
+    <a id="dark-mode-toggle" class="colorscheme-toggle">
+        <i class="fa-solid fa-adjust fa-fw" aria-hidden="true"></i>
+    </a>
+</div>
+
+
+  <main class="wrapper">
+    <nav class="navigation">
+  <section class="container">
+    <a class="navigation-title" href="https://dashaun.com/">
+      DaShaun
+    </a>
+    
+      <input type="checkbox" id="menu-toggle" />
+      <label class="menu-button float-right" for="menu-toggle">
+        <i class="fa fa-bars fa-fw" aria-hidden="true"></i>
+      </label>
+      <ul class="navigation-list" id="header-navigation-list">
+        
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/posts/let-me-introduce-myself/">About</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/work/">Work</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/posts/">Posts</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/books/pro-spring-boot-4/">Book</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item">
+              <a class="navigation-link" href="https://dashaun.com/events/">Events</a>
+            </li>
+            
+          
+            
+            <li class="navigation-item" id="twitch-status">
+              <a class="navigation-link" href="https://twitch.tv/javagrunt">Javagrunt</a>
+            </li>
+            
+          
+        
+      </ul>
+    
+  </section>
+</nav>
+<script>
+  class TwitchMenuStatus {
+    constructor() {
+      this.element = document.getElementById('twitch-status');
+      this.checkInterval = 60000; 
+      this.statusEndpoint = 'https://api.dashaun.com/twitch/stream-status';
+    }
+
+    async checkStatus() {
+      try {
+        const response = await fetch(this.statusEndpoint);
+        if (!response.ok) return;
+
+        const data = await response.json();
+        const link = this.element.querySelector('.navigation-link');
+
+        if (data.isLive) {
+          this.element.classList.add('live');
+          link.innerHTML = '🔴 Watch Live Now on Twitch';
+          
+          link.title = `${data.streamTitle} (${data.viewerCount} viewers)`;
+        } else {
+          this.element.classList.remove('live');
+          link.innerHTML = 'Follow me on Twitch';
+          link.title = '';
+        }
+      } catch (error) {
+        
+      }
+    }
+
+    async initialize() {
+      await this.checkStatus();
+      setInterval(() => this.checkStatus(), this.checkInterval);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const twitchStatus = new TwitchMenuStatus();
+    twitchStatus.initialize();
+  });
+</script>
+
+<style>
+  #twitch-status.live .navigation-link {
+    color: #e91916;
+    font-weight: bold;
+  }
+
+  @keyframes pulse {
+    0% { opacity: 1; }
+    50% { opacity: 0.8; }
+    100% { opacity: 1; }
+  }
+
+  #twitch-status.live {
+    animation: pulse 2s infinite;
+  }
+</style>
+
+    <div class="content">
+      
+  <section class="container post">
+    <article>
+      <header>
+        <div class="post-title">
+          <h1 class="title">
+            <a class="title-link" href="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/">
+              One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models
+            </a>
+          </h1>
+        </div>
+        <div class="post-meta">
+          <div class="date">
+            <span class="posted-on">
+              <i class="fa fa-calendar" aria-hidden="true"></i>
+              Published
+              <time datetime='2026-12-15T09:00:00-06:00'>
+                December 15, 2026
+              </time>
+            </span>
+            
+            
+            
+            <span class="reading-time">
+              <i class="fa-solid fa-clock" aria-hidden="true"></i>
+              12-minute read
+            </span>
+          </div>
+          
+        </div>
+      </header>
+
+      <div>
+        
+          
+          
+          
+          
+            
+            <img src="https://dashaun.com/posts/agentgateway-one-endpoint-every-agent/images/feature_hu_e1077b57102c8039.webp" width="1200" height="394" fetchpriority="high" decoding="async" alt="One Endpoint for Every Agent: Why I Put agentgateway in Front of My Homelab Models"/>
+          
+        
+        <p>I get a new model to try out almost every week. Since the middle of November, seven models have landed in my homelab, running on four different machines. Some of them are served by vLLM and some by Ollama. I switch between them all the time.</p>
+<p>I also run a lot of agents. Coding agents in my terminal, <a href="https://github.com/dashaun/tau-agent"  class="external-link" target="_blank" rel="noopener">tau</a> (a Spring AI agent compiled to a GraalVM native binary), devrelbot (a set of Spring AI agents that help me with my DevRel work), Open WebUI, and a few more experiments. Every time a new model showed up, I had to touch every one of those agents. New base URL, new model name, sometimes a new API key. It was a mess, and I was the bottleneck.</p>
+<p>Now I update one place, <a href="https://agentgateway.dev"  class="external-link" target="_blank" rel="noopener">agentgateway</a>, and every agent gets access to the new model. That was the first reason. The second reason turned out to matter just as much: because every agent goes through the gateway with its own identity, I can see in Grafana who is doing what, and which agents are using the most tokens on which model. This post covers how I set it up, the parts that bit me, and the day the whole thing disappeared.</p>
+<h2 id="where-it-runs">
+  Where it runs
+  <a class="heading-link" href="#where-it-runs">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>I run my Cloud Foundry foundation in a KIND cluster on an Ampere Altra box in my homelab. agentgateway runs in that same Kubernetes cluster, in its own <code>agentgateway-system</code> namespace. I didn&rsquo;t need a new cluster or a bigger one. The cluster already had the Gateway API CRDs installed for Istio, so I installed the agentgateway charts next to them and left Istio alone.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-fallback" data-lang="fallback"><span style="display:flex;"><span>helm upgrade -i agentgateway-crds oci://cr.agentgateway.dev/charts/agentgateway-crds \
+</span></span><span style="display:flex;"><span>  --version v1.7.0 -n agentgateway-system --create-namespace
+</span></span><span style="display:flex;"><span>helm upgrade -i agentgateway oci://cr.agentgateway.dev/charts/agentgateway \
+</span></span><span style="display:flex;"><span>  --version v1.7.0 -n agentgateway-system
+</span></span></code></pre></div><p>A Cloudflare tunnel publishes the gateway on a public hostname, the same way it publishes the Cloud Foundry API and my apps. The gateway reaches the model servers over my Tailscale network:</p>
+<table>
+	<thead>
+			<tr>
+					<th>Machine</th>
+					<th>Server</th>
+					<th>Model</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Two DGX Sparks</td>
+					<td>vLLM</td>
+					<td>DeepSeek V4 Flash</td>
+			</tr>
+			<tr>
+					<td>PC with an RTX 5090</td>
+					<td>vLLM</td>
+					<td>Qwen 3.8 27B</td>
+			</tr>
+			<tr>
+					<td>AMD Ryzen AI Halo</td>
+					<td>vLLM</td>
+					<td>Qwen4-35B-A3B</td>
+			</tr>
+			<tr>
+					<td>M4 MacBook Pro</td>
+					<td>Ollama</td>
+					<td>Qwen 3.6 35B, Gemma 4 31B</td>
+			</tr>
+			<tr>
+					<td>M3 MacBook Pro</td>
+					<td>Ollama</td>
+					<td>Inkling 2 Mini, Muse Glimmer 30B</td>
+			</tr>
+	</tbody>
+</table>
+<p>Every agent sees one OpenAI-compatible endpoint ending in <code>/v1</code>, and none of them knows or cares which machine answers.</p>
+<h2 id="adding-a-model-is-one-yaml-document">
+  Adding a model is one YAML document
+  <a class="heading-link" href="#adding-a-model-is-one-yaml-document">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>Each model is an <code>AgentgatewayModel</code> resource. Here is the one for the Qwen4 model on the AMD Halo box from my <a href="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/" >last post</a>:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">apiVersion</span>:<span style="color:#bbb"> </span>agentgateway.dev/v1alpha1<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">kind</span>:<span style="color:#bbb"> </span>AgentgatewayModel<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">metadata</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>qwen4-35b-a3b<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">namespace</span>:<span style="color:#bbb"> </span>agentgateway-system<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">spec</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">provider</span>:<span style="color:#bbb"> </span>OpenAI<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">baseURL</span>:<span style="color:#bbb"> </span>http://&lt;model-host&gt;:8000/v1<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">match</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#062873;font-weight:bold">model</span>:<span style="color:#bbb"> </span>Qwen4-35B-A3B<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">parentRefs</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span>- <span style="color:#062873;font-weight:bold">group</span>:<span style="color:#bbb"> </span>gateway.networking.k8s.io<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">kind</span>:<span style="color:#bbb"> </span>Gateway<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>agentgateway-proxy<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">namespace</span>:<span style="color:#bbb"> </span>agentgateway-system<span style="color:#bbb">
+</span></span></span></code></pre></div><p>When a request comes in with <code>&quot;model&quot;: &quot;Qwen4-35B-A3B&quot;</code>, the gateway sends it to that box. When a new model shows up, I add one of these to git, apply it, and I&rsquo;m done. Agents that ask the gateway for its model list pick up the new model with no change at all. tau does this: it calls <code>GET /v1/models</code> on startup (and on <code>/model refresh</code>), so the new model is just there. Some tools still keep a static list of models in their config file, so for those I add one line with the model name. Even then, the endpoint, the credentials, and everything else stay the same. That experience is why every agent I build now discovers its models from the gateway.</p>
+<p><img src="images/tokens-by-model-week.png" alt="Total tokens by model from December 9 to 15: Qwen 3.8 27B, Qwen4-35B-A3B, DeepSeek V4 Flash, Inkling 2 Mini, Muse Glimmer 30B, Qwen 3.6 and Gemma 4, all served through one endpoint"></p>
+<p>That is one week of tokens through the gateway, by model. Seven models on four machines, and none of my agents had to know which machine answered.</p>
+<h2 id="every-agent-gets-its-own-identity">
+  Every agent gets its own identity
+  <a class="heading-link" href="#every-agent-gets-its-own-identity">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>The first version of the gateway used one shared API key. That worked until I wanted to know which agent was doing what, and until I wanted some agents to have access to models that others shouldn&rsquo;t.</p>
+<p>So the gateway now requires a JWT on every request, issued by inkan, a small Spring Authorization Server that I run on my Cloud Foundry foundation. No token, or a bad token, gets a 401.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">apiVersion</span>:<span style="color:#bbb"> </span>agentgateway.dev/v1alpha1<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">kind</span>:<span style="color:#bbb"> </span>AgentgatewayPolicy<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">metadata</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>agentrouter-inkan-jwt<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">namespace</span>:<span style="color:#bbb"> </span>agentgateway-system<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#062873;font-weight:bold">spec</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">targetRefs</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span>- <span style="color:#062873;font-weight:bold">group</span>:<span style="color:#bbb"> </span>gateway.networking.k8s.io<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">kind</span>:<span style="color:#bbb"> </span>Gateway<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>agentgateway-proxy<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">traffic</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#062873;font-weight:bold">jwtAuthentication</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">mode</span>:<span style="color:#bbb"> </span>Strict<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">providers</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">        </span>- <span style="color:#062873;font-weight:bold">issuer</span>:<span style="color:#bbb"> </span>https://&lt;inkan-host&gt;<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">          </span><span style="color:#062873;font-weight:bold">jwks</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">            </span><span style="color:#062873;font-weight:bold">remote</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">              </span><span style="color:#062873;font-weight:bold">url</span>:<span style="color:#bbb"> </span>https://&lt;inkan-host&gt;/oauth2/jwks<span style="color:#bbb">
+</span></span></span></code></pre></div><p>Each agent is its own OAuth2 machine client, with its own secret, audience and scope. It uses the <code>client_credentials</code> grant to get a token that lasts 15 minutes. tau has a client. So does shikaku, another agent I&rsquo;m building. People log in through GitHub.</p>
+<p>With identities in place, access control is a CEL (Common Expression Language—a logic language used by Kubernetes for policy expressions) expression on the model. The devrelbot agents work with my own data, so this rule keeps one other GitHub user who has access to the router, and the <code>tau</code> client, away from devrelbot. One detail I really like: agentgateway applies the same rules when it answers <code>GET /v1/models</code>. tau doesn&rsquo;t even see the devrelbot models in its list, and if it asks for one by name anyway, it gets a 403:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#bbb">  </span><span style="color:#062873;font-weight:bold">policies</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#062873;font-weight:bold">authorization</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">action</span>:<span style="color:#bbb"> </span>Require<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">policy</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">        </span><span style="color:#062873;font-weight:bold">matchExpressions</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">          </span>- <span style="color:#4070a0">&#39;has(jwt.sub) &amp;&amp; jwt.sub != &#34;&lt;github-user-id&gt;&#34; &amp;&amp; jwt.sub != &#34;tau&#34;&#39;</span><span style="color:#bbb">
+</span></span></span></code></pre></div><h2 id="my-agents-are-models-too">
+  My agents are models too
+  <a class="heading-link" href="#my-agents-are-models-too">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>devrelbot is a set of Spring AI agents with names like <code>conference-council</code>, <code>work-prioritizer</code> and <code>spring-content-super-loop</code>. It speaks the OpenAI chat completions API, so I put it behind the gateway as seven more &ldquo;models.&rdquo; Any agent, or Open WebUI, can call a devrelbot agent exactly the way it calls an LLM.</p>
+<p>The setup has a few details that took some thought:</p>
+<ul>
+<li>devrelbot runs on my M4 MacBook Pro behind Tailscale Serve, so the gateway talks to it over verified TLS, with a 10-minute request timeout for long multi-agent runs.</li>
+<li>Every devrelbot model is an exact name match, never a wildcard. devrelbot calls back through the same gateway for its own LLM calls, and a wildcard match could send those calls straight back to devrelbot in a loop.</li>
+<li>The gateway forwards the caller&rsquo;s JWT to devrelbot (<code>auth: passthrough</code>), so devrelbot uses the caller&rsquo;s identity when it calls models through the gateway. The tokens spent on that work show up under the caller.</li>
+</ul>
+<p>Wiring that up in Spring AI 2.1 taught me something about streaming. I was setting the bearer token in a thread-local and adding it with an OkHttp interceptor. That works for a normal call, but a streaming call switches to another thread before the HTTP request goes out, and the token was lost on the way. The fix was to give the <code>OpenAIClient</code> a <code>BearerTokenCredential</code> built from a token supplier, which resolves the token before the thread switch:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-java" data-lang="java"><span style="display:flex;"><span><span style="color:#007020;font-weight:bold">var</span><span style="color:#bbb"> </span>tokenSupplier<span style="color:#bbb"> </span><span style="color:#666">=</span><span style="color:#bbb"> </span>()<span style="color:#bbb"> </span><span style="color:#666">-&gt;</span><span style="color:#bbb"> </span>{<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#60a0b0;font-style:italic">// logic to get fresh JWT from inkan</span><span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#007020;font-weight:bold">return</span><span style="color:#bbb"> </span>oauthClient.<span style="color:#4070a0">getToken</span>().<span style="color:#4070a0">getTokenValue</span>();<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span>};<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#007020;font-weight:bold">var</span><span style="color:#bbb"> </span>client<span style="color:#bbb"> </span><span style="color:#666">=</span><span style="color:#bbb"> </span><span style="color:#007020;font-weight:bold">new</span><span style="color:#bbb"> </span>OpenAIClient(<span style="color:#007020;font-weight:bold">new</span><span style="color:#bbb"> </span>BearerTokenCredential(tokenSupplier),<span style="color:#bbb"> </span>...);<span style="color:#bbb">
+</span></span></span></code></pre></div><p>If your streaming calls through a gateway fail with a 401 while your normal calls work, check for that.</p>
+<h2 id="one-place-to-see-everything">
+  One place to see everything
+  <a class="heading-link" href="#one-place-to-see-everything">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>This is the second reason, and I didn&rsquo;t fully appreciate it until I had it.</p>
+<p>The gateway sends traces and access logs over OTLP to a Grafana LGTM stack that runs next to the cluster, and exposes Prometheus metrics for token usage and latency. A telemetry policy adds three labels to every request, using CEL over the same JWT that authorized it:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-yaml" data-lang="yaml"><span style="display:flex;"><span><span style="color:#bbb">    </span><span style="color:#062873;font-weight:bold">metrics</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">      </span><span style="color:#062873;font-weight:bold">attributes</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">        </span><span style="color:#062873;font-weight:bold">add</span>:<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">          </span>- <span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>user<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">            </span><span style="color:#062873;font-weight:bold">expression</span>:<span style="color:#bbb"> </span>&gt;-<span style="color:#4070a0;font-style:italic">
+</span></span></span><span style="display:flex;"><span><span style="color:#4070a0;font-style:italic">              has(jwt.preferred_username) ? jwt.preferred_username : &#34;service&#34;</span><span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">          </span>- <span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>app<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">            </span><span style="color:#062873;font-weight:bold">expression</span>:<span style="color:#bbb"> </span>&gt;-<span style="color:#4070a0;font-style:italic">
+</span></span></span><span style="display:flex;"><span><span style="color:#4070a0;font-style:italic">              has(jwt.azp) ? jwt.azp : &#34;unknown&#34;</span><span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">          </span>- <span style="color:#062873;font-weight:bold">name</span>:<span style="color:#bbb"> </span>agent<span style="color:#bbb">
+</span></span></span><span style="display:flex;"><span><span style="color:#bbb">            </span><span style="color:#062873;font-weight:bold">expression</span>:<span style="color:#bbb"> </span>&gt;-<span style="color:#4070a0;font-style:italic">
+</span></span></span><span style="display:flex;"><span><span style="color:#4070a0;font-style:italic">              &#34;x-agent-name&#34; in request.headers ? request.headers[&#34;x-agent-name&#34;] : &#34;direct&#34;</span><span style="color:#bbb">
+</span></span></span></code></pre></div><p>(The real policy has a few more fallbacks. I simplified it here.)</p>
+<p>The <code>user</code> label is the person, <code>app</code> is the OAuth client, so tau or shikaku or devrelbot, and <code>agent</code> is the specific agent when a client sends an <code>x-agent-name</code> header, or the devrelbot agent that was called. None of my agents had to add any instrumentation for this. The token they already need to get in is the same thing that labels their usage.</p>
+<p><img src="images/tokens-by-app-week.png" alt="Total tokens by app for the same week: chokan, tau, devrelbot, Open WebUI and the benchmark script. The chokan bar was really OpenCode."></p>
+<p><img src="images/agentrouter-dashboard-week.png" alt="The AgentRouter Token Usage dashboard for December 9 to 15: 360 million tokens and 5,000 requests, broken down by model, by app and by agent"></p>
+<p>My AgentRouter Token Usage dashboard shows tokens by model, by app, by agent and by user, plus time to first token and time per output token for each model. I use it to answer questions like these:</p>
+<ul>
+<li>Which agent is using the most tokens, and on which model?</li>
+<li>Did the new model I added on Tuesday get any use, or did every agent keep using the old one?</li>
+<li>Is the Halo box keeping up when all of my agents hit it at once?</li>
+</ul>
+<p>That last question is how I found a concurrency bug on the Halo box. With every benchmark request named as its own agent, the dashboard showed 16 agents sending requests and only 4 running. The full story is in <a href="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/" >the Halo post</a>. Without the gateway, I would have needed to collect that data from every client separately.</p>
+<p><img src="images/tokens-by-agent-bench.png" alt="Tokens per minute by agent during the Halo benchmark, with each benchmark request labeled as its own agent, bench-1 through bench-8"></p>
+<p>The biggest bar on that chart is <code>chokan</code>, with 276 million of the week&rsquo;s 360 million tokens. chokan is an MCP server I built, and it doesn&rsquo;t call models at all, so I went looking. The API key in my OpenCode config was a JWT that inkan had issued to the chokan client on November 22nd. I didn&rsquo;t know that until the dashboard made me ask. The telemetry policy did exactly what I told it to: the token had no <code>azp</code> claim, so the <code>app</code> label fell back to the token&rsquo;s subject, which was <code>chokan</code>. For weeks, every OpenCode session I ran was counted as an MCP server.</p>
+<p>The fix was to give OpenCode its own inkan client, <code>opencode</code>. OpenCode sends a static API key, so this client gets a 30-day token instead of the usual 15 minutes. OpenCode reads the key from a file (<code>&quot;apiKey&quot;: &quot;{file:~/.config/opencode/agentrouter-token}&quot;</code>), and a launchd job on my Mac gets a new token on the 1st and 15th of each month, so the refresh never touches the config. A few minutes after the switch, the dashboard showed OpenCode&rsquo;s traffic as <code>opencode</code>. I only found the mix-up because every request goes through the one place that checks its token and labels its usage with that same token.</p>
+<p>There is one more weakness. When a client sends no identity information at all, the policy has to guess from the <code>User-Agent</code> header (<code>spring-ai</code> is probably devrelbot, <code>aiohttp</code> is probably Open WebUI), and when it can&rsquo;t guess, the label says <code>unknown</code>. Every <code>unknown</code> on the dashboard is a reminder to give that client its own OAuth identity.</p>
+<h2 id="the-day-it-disappeared">
+  The day it disappeared
+  <a class="heading-link" href="#the-day-it-disappeared">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>On December 12th, one of my agents ran a durability test of the Cloud Foundry foundation. It deleted the KIND cluster to prove the platform could be rebuilt from scratch. The agent running the test was using a model through agentgateway, which lived in that cluster, so the agent cut off its own model before the rebuild even started. Another agent had to pick up the work.</p>
+<p>Cloud Foundry came back fine. agentgateway did not, and the reason was my own fault. The model definitions were in git, but the Gateway itself and the JWT policy had been applied by hand in November and never written down. The gateway&rsquo;s Service had also been given a random port, and my Cloudflare tunnel pointed at a specific one.</p>
+<p>Now all of it is in git, moving the entire setup to a GitOps workflow. The Gateway pins its port with an <code>AgentgatewayParameters</code> resource, and the entrypoint of my platform&rsquo;s control container installs the agentgateway charts and applies every file in <code>deploy/k8s/agentgateway/</code> after every Cloud Foundry install. A rebuild brings the router back with it, and adding a model is still a single document in the same directory.</p>
+<h2 id="things-that-bit-me">
+  Things that bit me
+  <a class="heading-link" href="#things-that-bit-me">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li><strong><code>baseURL</code> has to end in <code>/v1</code>,</strong> for both vLLM and Ollama. Without it, requests go to <code>/chat/completions</code> and you get a 404.</li>
+<li><strong>Virtual models rewrite the model name.</strong> When I load-balanced Gemma across two Macs with a virtual model, the gateway rewrote each request&rsquo;s <code>model</code> field to the internal name of the target. Ollama didn&rsquo;t know that name and returned a 404. Each target needs a <code>transformations</code> entry that sets <code>model</code> back to the real upstream name.</li>
+<li><strong>The CRDs are <code>v1alpha1</code>, and an example in the docs was out of date.</strong> For an <code>AgentgatewayBackend</code>, <code>host</code> and <code>port</code> go on the provider in <code>ai.groups</code>, not on <code>spec.ai</code>. Read the CRD schema with <code>kubectl explain</code> when an example doesn&rsquo;t validate.</li>
+<li><strong>Cloudflare cuts off requests at 100 seconds.</strong> A non-streaming request to a busy model comes back as an HTTP 524. Stream your responses, so bytes keep flowing.</li>
+<li><strong>Thinking models spend your <code>max_tokens</code> on reasoning.</strong> With a small budget, Gemma 4 returned an empty <code>content</code>, because every token went to the <code>reasoning</code> field. Give it about 300 tokens or more.</li>
+</ul>
+<h2 id="what-i-learned">
+  What I learned
+  <a class="heading-link" href="#what-i-learned">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<p>I set out to stop reconfiguring agents, and that part worked: a new model now takes one YAML document and a <code>kubectl apply</code>, and the agents that read <code>/v1/models</code> find it on their own. What surprised me was how much the identity work paid off. I added JWTs to control access, and the same tokens gave me per-agent, per-model token usage for free. If I were starting over, I would give every agent its own OAuth client on day one, before writing a single dashboard.</p>
+<p>The cluster deletion taught me the other lesson. Anything I apply by hand to a cluster is gone the next time the cluster is rebuilt, and I only find out what I forgot to write down when I need it. The router is now as reproducible as the platform it runs on, fully managed through GitOps.</p>
+<p>So far I only use agentgateway for LLM traffic and for agents that speak the OpenAI API. agentgateway also handles MCP and A2A traffic, and that is where I want to go next: my agents&rsquo; tools behind the same identities and the same dashboards.</p>
+<p>If you are juggling more than a couple of models and more than a couple of agents, try putting a gateway in front of them with <a href="https://github.com/agentgateway/agentgateway"  class="external-link" target="_blank" rel="noopener">agentgateway</a>. I&rsquo;d love to hear if this pattern helps you solve the same visibility and configuration headaches.</p>
+<h2 id="credits">
+  Credits
+  <a class="heading-link" href="#credits">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li>The <strong><a href="https://agentgateway.dev"  class="external-link" target="_blank" rel="noopener">agentgateway</a></strong> project, a Linux Foundation project, for the gateway and its Kubernetes controller.</li>
+<li>The <strong><a href="https://github.com/vllm-project/vllm"  class="external-link" target="_blank" rel="noopener">vLLM</a></strong> and <strong><a href="https://ollama.com"  class="external-link" target="_blank" rel="noopener">Ollama</a></strong> projects, for serving every model behind it.</li>
+<li><strong><a href="https://spring.io/projects/spring-ai"  class="external-link" target="_blank" rel="noopener">Spring AI</a></strong> and <strong><a href="https://spring.io/projects/spring-authorization-server"  class="external-link" target="_blank" rel="noopener">Spring Authorization Server</a></strong>, for the agents and the identities.</li>
+<li><strong><a href="https://grafana.com/oss/lgtm-stack/"  class="external-link" target="_blank" rel="noopener">Grafana</a></strong> and <strong><a href="https://opentelemetry.io"  class="external-link" target="_blank" rel="noopener">OpenTelemetry</a></strong>, for the dashboards.</li>
+</ul>
+<h2 id="see-also">
+  See also
+  <a class="heading-link" href="#see-also">
+    <i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"></i>
+    <span class="sr-only">Link to heading</span>
+  </a>
+</h2>
+<ul>
+<li><a href="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/" >192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo</a>: the capacity machine behind the gateway, and the bug the dashboard found.</li>
+<li><a href="https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/" >Two DGX Sparks, One Model</a>: the fast machines behind the gateway.</li>
+</ul>
+
+      </div>
+
+
+      <footer>
+        
+
+
+        
+        
+        
+      </footer>
+    </article>
+
+    
+  </section>
+
+    </div>
+
+    <footer class="footer">
+  <section class="container">
+    ©
+    
+    2026
+     DaShaun Carter 
+    ·
+    
+    Powered by <a href="https://gohugo.io/" target="_blank" rel="noopener">Hugo</a> & <a href="https://github.com/luizdepra/hugo-coder/" target="_blank" rel="noopener">Coder</a>.
+    
+  </section>
+</footer>
+
+  </main>
+
+  
+
+  
+  
+  <script src="https://dashaun.com/js/coder.min.6ae284be93d2d19dad1f02b0039508d9aab3180a12a06dcc71b0b0ef7825a317.js" integrity="sha256-auKEvpPS0Z2tHwKwA5UI2aqzGAoSoG3McbCw73gloxc="></script>
+  
+
+  
+
+  
+
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+
+  
+</body>
+
+</html>
