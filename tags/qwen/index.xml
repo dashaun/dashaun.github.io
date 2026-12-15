@@ -1,33 +1,16 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>Qwen on DaShaun</title>
-        <link>https://dashaun.com/tags/qwen/</link>
-        <description>Recent content in Qwen on DaShaun</description>
-        <generator>Hugo -- gohugo.io</generator>
-        <language>en-us</language>
-        <managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor>
-        <webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster>
-        <lastBuildDate>Sun, 13 Dec 2026 06:46:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/qwen/index.xml" rel="self" type="application/rss+xml" />
-        <item>
-            <title>192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo</title>
-            <link>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</link>
-            <pubDate>Sun, 13 Dec 2026 06:46:00 -0600</pubDate>
-            <author>dashaun@dashaun.com (DaShaun Carter)</author>
-            <guid>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</guid>
-            <description>&lt;p&gt;There is a new box in my homelab.&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Qwen on DaShaun</title><link>https://dashaun.com/tags/qwen/</link><description>Recent content in Qwen on DaShaun</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor><webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster><lastBuildDate>Sun, 13 Dec 2026 06:46:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/qwen/index.xml" rel="self" type="application/rss+xml"/><item><title>192 GB of Unified Memory: vLLM on ROCm on the AMD Ryzen AI Halo</title><link>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</link><pubDate>Sun, 13 Dec 2026 06:46:00 -0600</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/</guid><description>&lt;p&gt;There is a new box in my homelab.&lt;/p&gt;
 &lt;p&gt;The AMD Ryzen AI Halo Developer Platform. Ryzen AI Max+ PRO 495, a Radeon 8065S GPU (&lt;code&gt;gfx1151&lt;/code&gt;), and &lt;strong&gt;192 GB of unified memory&lt;/strong&gt;, shared by the CPU and the GPU.&lt;/p&gt;
 &lt;p&gt;My two DGX Sparks are the fast machines in the fleet. This one has a different job. I wanted it to be the &lt;strong&gt;capacity&lt;/strong&gt; machine: hold a big model at full precision, with a long context, and serve a lot of agents at the same time.&lt;/p&gt;
 &lt;p&gt;ROCm was already installed. vLLM supports ROCm. Pull an image, pick a model, done. It sounded easy, but it took a few attempts to actually get there.&lt;/p&gt;
 &lt;p&gt;It works now. Qwen4-35B-A3B in full BF16, no quantization, with DFlash2 speculative decoding, a 262K context, and &lt;strong&gt;105.7 tokens per second across 16 concurrent requests&lt;/strong&gt;. It runs headless, as a rootless podman service, and comes back on its own after a reboot.&lt;/p&gt;
-&lt;p&gt;I wrote it all down in a repo, so the next person with one of these boxes doesn&amp;rsquo;t have to rediscover it: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;I wrote it all down in a repo, so the next person with one of these boxes doesn&amp;rsquo;t have to rediscover it: &lt;a href="https://github.com/dashaun/amd-halo-vllm-rocm" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;p&gt;This post is the story behind that repo.&lt;/p&gt;
-&lt;h2 id=&#34;the-rules-i-set-for-myself&#34;&gt;
-  The rules I set for myself
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-rules-i-set-for-myself&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-rules-i-set-for-myself"&gt;
+The rules I set for myself
+&lt;a class="heading-link" href="#the-rules-i-set-for-myself"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;Headless.&lt;/strong&gt; No monitor, no keyboard, no desktop login. Everything over SSH.&lt;/li&gt;
@@ -35,201 +18,201 @@
 &lt;li&gt;&lt;strong&gt;It has to survive a reboot.&lt;/strong&gt; A systemd service that starts at boot, before anyone logs in.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;It has to serve many agents.&lt;/strong&gt; My agents are the customers here, and there are a lot of them.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;p&gt;Like my &lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;DGX Spark project&lt;/a&gt;, I did most of this work with coding agents driving the terminal while I made the decisions. When something broke, we stopped and found out &lt;em&gt;why&lt;/em&gt; before changing anything. That habit paid off more than once on this box.&lt;/p&gt;
-&lt;h2 id=&#34;first-clear-the-deck&#34;&gt;
-  First, clear the deck
-  &lt;a class=&#34;heading-link&#34; href=&#34;#first-clear-the-deck&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;p&gt;Like my &lt;a href="https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/" &gt;DGX Spark project&lt;/a&gt;, I did most of this work with coding agents driving the terminal while I made the decisions. When something broke, we stopped and found out &lt;em&gt;why&lt;/em&gt; before changing anything. That habit paid off more than once on this box.&lt;/p&gt;
+&lt;h2 id="first-clear-the-deck"&gt;
+First, clear the deck
+&lt;a class="heading-link" href="#first-clear-the-deck"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;The box was running LM Studio, serving a 120B model with an 8K context. It worked, but it was holding memory I needed, so it had to go. That freed up 69 GB of model files.&lt;/p&gt;
 &lt;p&gt;Here is a fun one: weeks later, after the package was long gone, the old LM Studio process was &lt;strong&gt;still running&lt;/strong&gt; on port 1234. The machine just had not been rebooted since before the uninstall. A reboot finally cleared it.&lt;/p&gt;
-&lt;h2 id=&#34;the-94-gb-surprise&#34;&gt;
-  The 94 GB surprise
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-94-gb-surprise&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-94-gb-surprise"&gt;
+The 94 GB surprise
+&lt;a class="heading-link" href="#the-94-gb-surprise"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;192 GB of unified memory. I checked what the GPU could actually use:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;rocm-smi --showmeminfo vram gtt
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;rocm-smi --showmeminfo vram gtt
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;&lt;strong&gt;94 GiB&lt;/strong&gt; of GTT plus 4 GiB of VRAM. About half.&lt;/p&gt;
 &lt;p&gt;The limit comes from the kernel&amp;rsquo;s TTM &lt;code&gt;pages_limit&lt;/code&gt;, set in &lt;code&gt;/etc/modprobe.d/ttm.conf&lt;/code&gt;. On most machines you would go into the BIOS, or edit kernel parameters. AMD&amp;rsquo;s &amp;ldquo;rex&amp;rdquo; Linux image on this box doesn&amp;rsquo;t even have a &lt;code&gt;/etc/default/grub&lt;/code&gt;.&lt;/p&gt;
 &lt;p&gt;It does have something better. A small helper, the same one AMD&amp;rsquo;s Halo Center app uses:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo /usr/libexec/amd-halo-box/ttm-config 90
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo reboot
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sudo /usr/libexec/amd-halo-box/ttm-config 90
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sudo reboot
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;After the reboot: &lt;strong&gt;169.7 GiB GTT + 4.0 GiB VRAM = 173.7 GiB&lt;/strong&gt; the GPU can address. The best part was that I could do this entirely over SSH without ever having to visit the BIOS.&lt;/p&gt;
-&lt;h2 id=&#34;picking-the-vllm-image&#34;&gt;
-  Picking the vLLM image
-  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-vllm-image&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="picking-the-vllm-image"&gt;
+Picking the vLLM image
+&lt;a class="heading-link" href="#picking-the-vllm-image"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;My first plan was the community image from kyuz0, &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;kyuz0/vllm-therock-gfx1151&lt;/code&gt;). It is a great starting point for Strix Halo: vLLM built on AMD&amp;rsquo;s &lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt; ROCm builds for &lt;code&gt;gfx1151&lt;/code&gt;. I pulled it, and I planned to run a 235B model quantized to fit. But when Qwen4 came out, my plans changed.&lt;/p&gt;
-&lt;p&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt; needs vLLM 0.36 or newer, and the image I had was on 0.33. More important, running it well on this GPU needs kernels written for RDNA 3.5.&lt;/p&gt;
-&lt;p&gt;That is when I found Carlo Pasquale&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vLLM-AMD&lt;/code&gt;&lt;/a&gt;. It targets this exact hardware, the Ryzen AI Max+ 395 and 495, and builds on his fork of vLLM, &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt;, with native &lt;code&gt;gfx1151&lt;/code&gt; HIP/WMMA kernels for BF16 mixture-of-experts layers and for DFlash2 speculative decoding. It even has a tuned profile for Qwen4. That is a huge amount of work, and it is the reason this post exists.&lt;/p&gt;
+&lt;p&gt;My first plan was the community image from kyuz0, &lt;a href="https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt; (&lt;code&gt;kyuz0/vllm-therock-gfx1151&lt;/code&gt;). It is a great starting point for Strix Halo: vLLM built on AMD&amp;rsquo;s &lt;a href="https://github.com/ROCm/TheRock" class="external-link" target="_blank" rel="noopener"&gt;TheRock&lt;/a&gt; ROCm builds for &lt;code&gt;gfx1151&lt;/code&gt;. I pulled it, and I planned to run a 235B model quantized to fit. But when Qwen4 came out, my plans changed.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt; needs vLLM 0.36 or newer, and the image I had was on 0.33. More important, running it well on this GPU needs kernels written for RDNA 3.5.&lt;/p&gt;
+&lt;p&gt;That is when I found Carlo Pasquale&amp;rsquo;s &lt;a href="https://github.com/charlie12345/vLLM-AMD" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;charlie12345/vLLM-AMD&lt;/code&gt;&lt;/a&gt;. It targets this exact hardware, the Ryzen AI Max+ 395 and 495, and builds on his fork of vLLM, &lt;a href="https://github.com/charlie12345/vllm/tree/rocm-dfly2" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt;, with native &lt;code&gt;gfx1151&lt;/code&gt; HIP/WMMA kernels for BF16 mixture-of-experts layers and for DFlash2 speculative decoding. It even has a tuned profile for Qwen4. That is a huge amount of work, and it is the reason this post exists.&lt;/p&gt;
 &lt;p&gt;I built it on the box:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone --depth 1 https://github.com/charlie12345/vLLM-AMD.git ~/src/vLLM-AMD
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;cd ~/src/vLLM-AMD
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;podman build --build-arg MAX_JOBS=16 --build-arg INSTALL_VLLM_ERNIE=0 \
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  -t localhost/vllm-strix:gfx1151 .
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;picking-the-model&#34;&gt;
-  Picking the model
-  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-the-model&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;git clone --depth 1 https://github.com/charlie12345/vLLM-AMD.git ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;cd ~/src/vLLM-AMD
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;podman build --build-arg MAX_JOBS=16 --build-arg INSTALL_VLLM_ERNIE=0 \
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; -t localhost/vllm-strix:gfx1151 .
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id="picking-the-model"&gt;
+Picking the model
+&lt;a class="heading-link" href="#picking-the-model"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;With 170 GiB to work with, I didn&amp;rsquo;t have to quantize. So I didn&amp;rsquo;t.&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; in full BF16: 105.9 GiB on disk. A 35B mixture-of-experts model with 3B active, hybrid attention, vision, tool calling and reasoning.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;&lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;RadixArk/Qwen4-35B-A3B-Dflash2&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; from RadixArk: a 0.74 GiB DFlash2 drafter for speculative decoding.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;Qwen/Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; in full BF16: 105.9 GiB on disk. A 35B mixture-of-experts model with 3B active, hybrid attention, vision, tool calling and reasoning.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;RadixArk/Qwen4-35B-A3B-Dflash2&lt;/code&gt;&lt;/a&gt;&lt;/strong&gt; from RadixArk: a 0.74 GiB DFlash2 drafter for speculative decoding.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;The memory budget:&lt;/p&gt;
 &lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th&gt;What&lt;/th&gt;
-					&lt;th&gt;Size&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td&gt;Model weights on the GPU, plus the drafter&lt;/td&gt;
-					&lt;td&gt;~73.5 GiB&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;N-gram embedding table, in host memory&lt;/td&gt;
-					&lt;td&gt;~41 GiB&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;KV cache (&lt;code&gt;KV_CACHE_GB=20&lt;/code&gt;)&lt;/td&gt;
-					&lt;td&gt;20 GiB, about 840K tokens&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;Left for the OS&lt;/td&gt;
-					&lt;td&gt;~10 GiB&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;What&lt;/th&gt;
+&lt;th&gt;Size&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Model weights on the GPU, plus the drafter&lt;/td&gt;
+&lt;td&gt;~73.5 GiB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;N-gram embedding table, in host memory&lt;/td&gt;
+&lt;td&gt;~41 GiB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;KV cache (&lt;code&gt;KV_CACHE_GB=20&lt;/code&gt;)&lt;/td&gt;
+&lt;td&gt;20 GiB, about 840K tokens&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Left for the OS&lt;/td&gt;
+&lt;td&gt;~10 GiB&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;On unified memory, &amp;ldquo;GPU memory&amp;rdquo; and &amp;ldquo;OS memory&amp;rdquo; are the same memory. I learned that the hard way on the Sparks, so this time I kept real headroom for the OS.&lt;/p&gt;
-&lt;h2 id=&#34;the-first-wall&#34;&gt;
-  The first wall
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-first-wall&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-first-wall"&gt;
+The first wall
+&lt;a class="heading-link" href="#the-first-wall"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;An early start failed during model load.&lt;/p&gt;
 &lt;p&gt;The &lt;code&gt;vllm-strix&lt;/code&gt; profile has a memory guard, &lt;code&gt;strix-mem-guard&lt;/code&gt;, that keeps an 8 GiB floor free so the machine doesn&amp;rsquo;t freeze. One optional step, &lt;code&gt;VLLM_STRIX_MOE_BF16_PAD&lt;/code&gt;, re-allocates about 44 GiB of the MoE weights with a little padding. For a moment, both copies exist, and the guard stepped in.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;VLLM_STRIX_MOE_BF16_PAD=0
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;VLLM_STRIX_MOE_BF16_PAD=0
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;That skips the extra copy. It still runs the native BF16 MoE kernels, and the model loaded with about 10 GiB of host memory to spare.&lt;/p&gt;
 &lt;p&gt;The API came up at &lt;code&gt;http://&amp;lt;halo-host&amp;gt;:8000/v1&lt;/code&gt;. One request: &lt;strong&gt;22.9 tokens per second&lt;/strong&gt;. Four at once: &lt;strong&gt;42.7&lt;/strong&gt;. I wrote those numbers in the README. At that point, it felt like the system was finally stable. I thought I was done, but the 4 AM reboot proved otherwise.&lt;/p&gt;
-&lt;h2 id=&#34;the-4-am-reboot&#34;&gt;
-  The 4 AM reboot
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-4-am-reboot&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-4-am-reboot"&gt;
+The 4 AM reboot
+&lt;a class="heading-link" href="#the-4-am-reboot"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;A few days later, the service went down. At 4:08 in the morning, the box had rebooted itself.&lt;/p&gt;
 &lt;p&gt;It turns out AMD&amp;rsquo;s Halo Center has a desktop notifier that &lt;strong&gt;forces&lt;/strong&gt; security updates. When an update shows up, it starts a 5-day countdown, then a 30-minute grace period, and then it installs the update and reboots. It doesn&amp;rsquo;t care that a model server is running.&lt;/p&gt;
 &lt;p&gt;The notifier only runs inside a desktop login. And the desktop was logged in.&lt;/p&gt;
-&lt;h2 id=&#34;the-reboot-after-the-reboot&#34;&gt;
-  The reboot after the reboot
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-reboot-after-the-reboot&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-reboot-after-the-reboot"&gt;
+The reboot after the reboot
+&lt;a class="heading-link" href="#the-reboot-after-the-reboot"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;So I rebooted with nobody logged in, to prove the service comes back headless.&lt;/p&gt;
 &lt;p&gt;It did not. vLLM crash-looped with:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;RuntimeError: No CUDA GPUs are available
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;RuntimeError: No CUDA GPUs are available
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;On ROCm, yes, it still says CUDA.&lt;/p&gt;
 &lt;p&gt;The GPU devices, &lt;code&gt;/dev/kfd&lt;/code&gt; and &lt;code&gt;/dev/dri/renderD128&lt;/code&gt;, belong to the &lt;code&gt;render&lt;/code&gt; group. My user wasn&amp;rsquo;t in it. Everything had worked so far &lt;strong&gt;only because I was logged into the desktop&lt;/strong&gt;, and the desktop session quietly granted my user access to the GPU. It turned out that without a desktop login, the user simply didn&amp;rsquo;t have the necessary permissions to access the GPU.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo usermod -aG render,video &amp;#34;$USER&amp;#34;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sudo usermod -aG render,video &amp;#34;$USER&amp;#34;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then a reboot with nobody logged in. The service came back on its own, and served again after about 150 seconds.&lt;/p&gt;
 &lt;p&gt;That also means nothing installs security updates while the box runs headless, so now I apply them on a schedule. I like that better anyway: I decide when the model server goes down.&lt;/p&gt;
-&lt;h2 id=&#34;the-benchmark-that-found-a-bug&#34;&gt;
-  The benchmark that found a bug
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-benchmark-that-found-a-bug&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-benchmark-that-found-a-bug"&gt;
+The benchmark that found a bug
+&lt;a class="heading-link" href="#the-benchmark-that-found-a-bug"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;I have a Grafana dashboard for this box, and I wanted to see the numbers in it. So I ran the benchmark at 1, 4 and 8 concurrent requests, through my LLM gateway (&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;), with every request named as its own agent.&lt;/p&gt;
+&lt;p&gt;I have a Grafana dashboard for this box, and I wanted to see the numbers in it. So I ran the benchmark at 1, 4 and 8 concurrent requests, through my LLM gateway (&lt;a href="https://agentgateway.dev" class="external-link" target="_blank" rel="noopener"&gt;agentgateway&lt;/a&gt;), with every request named as its own agent.&lt;/p&gt;
 &lt;p&gt;1 and 4 looked fine. At 8, &lt;strong&gt;half of the requests failed&lt;/strong&gt; with HTTP 524.&lt;/p&gt;
 &lt;p&gt;524 is Cloudflare saying &amp;ldquo;the origin took longer than 100 seconds.&amp;rdquo; But the model wasn&amp;rsquo;t slow. The vLLM log told the real story:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 4 reqs, Waiting: 4 reqs
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Running: 4 reqs, Waiting: 4 reqs
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;vLLM never ran more than four requests at a time. The other four waited in line, and Cloudflare gave up on them.&lt;/p&gt;
 &lt;p&gt;I had configured &lt;code&gt;--max-num-seqs 16&lt;/code&gt;. Here is the line from my podman quadlet:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Environment=EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;systemd splits &lt;code&gt;Environment=&lt;/code&gt; lines on spaces. So &lt;code&gt;EXTRA_ARGS&lt;/code&gt; became &lt;code&gt;--enable-prefix-caching&lt;/code&gt;, and &lt;code&gt;--max-num-seqs 16&lt;/code&gt; was silently dropped. The &lt;code&gt;vllm-strix&lt;/code&gt; profile&amp;rsquo;s default is 4. My &amp;ldquo;verified 4-way concurrency&amp;rdquo; had passed because 4 happened to be the limit.&lt;/p&gt;
 &lt;p&gt;The fix is two quotes:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Environment=&amp;#34;EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16&amp;#34;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Environment=&amp;#34;EXTRA_ARGS=--enable-prefix-caching --max-num-seqs 16&amp;#34;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I also changed the benchmark script to stream its responses. A streaming response keeps bytes flowing, so a proxy with an idle timeout doesn&amp;rsquo;t cut off a long request.&lt;/p&gt;
 &lt;p&gt;Then I proved it. Sixteen requests at once, straight to vLLM:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-fallback&#34; data-lang=&#34;fallback&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Running: 16 reqs, Waiting: 0 reqs
-&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id=&#34;the-numbers&#34;&gt;
-  The numbers
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-numbers&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-fallback" data-lang="fallback"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Running: 16 reqs, Waiting: 0 reqs
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;h2 id="the-numbers"&gt;
+The numbers
+&lt;a class="heading-link" href="#the-numbers"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Every run went through the gateway, streaming, with the default prompt (about 1,000 to 1,800 output tokens per request):&lt;/p&gt;
 &lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th&gt;Concurrent requests&lt;/th&gt;
-					&lt;th&gt;Wall time&lt;/th&gt;
-					&lt;th&gt;Output tokens&lt;/th&gt;
-					&lt;th&gt;Aggregate&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td&gt;1&lt;/td&gt;
-					&lt;td&gt;62 s&lt;/td&gt;
-					&lt;td&gt;1,443&lt;/td&gt;
-					&lt;td&gt;&lt;strong&gt;23.4 tok/s&lt;/strong&gt;&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;4&lt;/td&gt;
-					&lt;td&gt;121 s&lt;/td&gt;
-					&lt;td&gt;5,858&lt;/td&gt;
-					&lt;td&gt;&lt;strong&gt;48.3 tok/s&lt;/strong&gt;&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;8&lt;/td&gt;
-					&lt;td&gt;150 s&lt;/td&gt;
-					&lt;td&gt;9,631&lt;/td&gt;
-					&lt;td&gt;&lt;strong&gt;64.2 tok/s&lt;/strong&gt;&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td&gt;16&lt;/td&gt;
-					&lt;td&gt;199 s&lt;/td&gt;
-					&lt;td&gt;21,045&lt;/td&gt;
-					&lt;td&gt;&lt;strong&gt;105.7 tok/s&lt;/strong&gt;&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Concurrent requests&lt;/th&gt;
+&lt;th&gt;Wall time&lt;/th&gt;
+&lt;th&gt;Output tokens&lt;/th&gt;
+&lt;th&gt;Aggregate&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;1&lt;/td&gt;
+&lt;td&gt;62 s&lt;/td&gt;
+&lt;td&gt;1,443&lt;/td&gt;
+&lt;td&gt;&lt;strong&gt;23.4 tok/s&lt;/strong&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;4&lt;/td&gt;
+&lt;td&gt;121 s&lt;/td&gt;
+&lt;td&gt;5,858&lt;/td&gt;
+&lt;td&gt;&lt;strong&gt;48.3 tok/s&lt;/strong&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;8&lt;/td&gt;
+&lt;td&gt;150 s&lt;/td&gt;
+&lt;td&gt;9,631&lt;/td&gt;
+&lt;td&gt;&lt;strong&gt;64.2 tok/s&lt;/strong&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;16&lt;/td&gt;
+&lt;td&gt;199 s&lt;/td&gt;
+&lt;td&gt;21,045&lt;/td&gt;
+&lt;td&gt;&lt;strong&gt;105.7 tok/s&lt;/strong&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;Sixteen requests straight to vLLM, skipping the gateway, did &lt;strong&gt;107.3 tok/s&lt;/strong&gt;. The gateway costs almost nothing.&lt;/p&gt;
-&lt;p&gt;&lt;img src=&#34;images/grafana-16-concurrent.png&#34; alt=&#34;Grafana during the 16-concurrent run: 16 agents, 16 requests running and none waiting, a peak of 135.6 tok/s, and output tokens per agent stacked by agent&#34;&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/grafana-16-concurrent.png" alt="Grafana during the 16-concurrent run: 16 agents, 16 requests running and none waiting, a peak of 135.6 tok/s, and output tokens per agent stacked by agent"&gt;&lt;/p&gt;
 &lt;p&gt;Each request slows down as you add more of them. A single request decodes at about 23 tok/s; with 16 at once, each one gets about 9. The total keeps going up, and that is the job of this box. It is the one that says yes when sixteen agents show up at once.&lt;/p&gt;
-&lt;p&gt;&lt;img src=&#34;images/grafana-all-runs.png&#34; alt=&#34;Grafana for the whole session: the direct 16-way check on the left, then the 1, 4, 8 and 16 concurrent runs through the gateway&#34;&gt;&lt;/p&gt;
-&lt;p&gt;If you look at Carlo&amp;rsquo;s &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM-AMD README&lt;/a&gt;, you&amp;rsquo;ll see bigger Qwen4 BF16 numbers. Those come from &lt;strong&gt;two&lt;/strong&gt; of these boxes connected over USB4, with different prompts. This is a single box with long, free-form answers. Both sets of numbers are accurate; they just reflect different configurations and use cases.&lt;/p&gt;
-&lt;h2 id=&#34;why-i-made-a-repo&#34;&gt;
-  Why I made a repo
-  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-made-a-repo&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;p&gt;&lt;img src="https://dashaun.com/posts/vllm-rocm-amd-ryzen-ai-halo/images/grafana-all-runs.png" alt="Grafana for the whole session: the direct 16-way check on the left, then the 1, 4, 8 and 16 concurrent runs through the gateway"&gt;&lt;/p&gt;
+&lt;p&gt;If you look at Carlo&amp;rsquo;s &lt;a href="https://github.com/charlie12345/vLLM-AMD" class="external-link" target="_blank" rel="noopener"&gt;vLLM-AMD README&lt;/a&gt;, you&amp;rsquo;ll see bigger Qwen4 BF16 numbers. Those come from &lt;strong&gt;two&lt;/strong&gt; of these boxes connected over USB4, with different prompts. This is a single box with long, free-form answers. Both sets of numbers are accurate; they just reflect different configurations and use cases.&lt;/p&gt;
+&lt;h2 id="why-i-made-a-repo"&gt;
+Why I made a repo
+&lt;a class="heading-link" href="#why-i-made-a-repo"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;By the end I had a memory fix, a custom image, a podman quadlet, a group membership I would never have guessed, an update schedule, a benchmark script, and one very expensive pair of quotes.&lt;/p&gt;
-&lt;p&gt;So I wrote it down: &lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;So I wrote it down: &lt;a href="https://github.com/dashaun/amd-halo-vllm-rocm" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;dashaun/amd-halo-vllm-rocm&lt;/code&gt;&lt;/a&gt;.&lt;/p&gt;
 &lt;ul&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/setup.md&lt;/code&gt;:&lt;/strong&gt; every step, with what to check after each one.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;docs/operations.md&lt;/code&gt;:&lt;/strong&gt; reboots, GPU access, security updates, logs, and a troubleshooting table with every failure in this post.&lt;/li&gt;
@@ -237,12 +220,12 @@
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;scripts/&lt;/code&gt;:&lt;/strong&gt; verify ROCm, download the model, serve, and benchmark (with streaming, and optional per-agent headers for a gateway).&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;It was built and measured on one Halo Developer Platform. Other &lt;code&gt;gfx1151&lt;/code&gt; machines, like the Ryzen AI Max+ 395 mini PCs, use the same GPU, so most of it should carry over. The README says which parts are specific to the Halo box.&lt;/p&gt;
-&lt;h2 id=&#34;what-i-learned&#34;&gt;
-  What I learned
-  &lt;a class=&#34;heading-link&#34; href=&#34;#what-i-learned&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="what-i-learned"&gt;
+What I learned
+&lt;a class="heading-link" href="#what-i-learned"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;The biggest surprise was that 192 GB of unified memory doesn&amp;rsquo;t mean the GPU can use all of it—mine actually started at only 94 GB.&lt;/li&gt;
@@ -253,271 +236,225 @@
 &lt;li&gt;&lt;strong&gt;Write it down.&lt;/strong&gt; That is what the repo is for.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;p&gt;If you have one of these boxes, or any &lt;code&gt;gfx1151&lt;/code&gt; machine, give it a try and let me know what breaks.&lt;/p&gt;
-&lt;h2 id=&#34;credits&#34;&gt;
-  Credits
-  &lt;a class=&#34;heading-link&#34; href=&#34;#credits&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="credits"&gt;
+Credits
+&lt;a class="heading-link" href="#credits"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;This work stands on other people&amp;rsquo;s work:&lt;/p&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;strong&gt;Carlo Pasquale&lt;/strong&gt; (&lt;a href=&#34;https://github.com/charlie12345&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;@charlie12345&lt;/a&gt;) for &lt;a href=&#34;https://github.com/charlie12345/vLLM-AMD&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;vLLM-AMD&lt;/code&gt;&lt;/a&gt; and the &lt;a href=&#34;https://github.com/charlie12345/vllm/tree/rocm-dfly2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt; fork: the &lt;code&gt;gfx1151&lt;/code&gt; kernels, the Qwen4 profile, the DFlash2 support, and the memory guard.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;kyuz0&lt;/strong&gt; for &lt;a href=&#34;https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt;, the vLLM-on-Strix-Halo images I started with.&lt;/li&gt;
-&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://github.com/vllm-project/vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;vLLM&lt;/a&gt;&lt;/strong&gt; project, and AMD&amp;rsquo;s &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;ROCm&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href=&#34;https://github.com/ROCm/TheRock&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;TheRock&lt;/a&gt;&lt;/strong&gt; teams.&lt;/li&gt;
-&lt;li&gt;&lt;strong&gt;Qwen&lt;/strong&gt; for &lt;a href=&#34;https://huggingface.co/Qwen/Qwen4-35B-A3B&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;&lt;code&gt;Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;, and &lt;strong&gt;RadixArk&lt;/strong&gt; for the &lt;a href=&#34;https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;DFlash2 drafter&lt;/a&gt;.&lt;/li&gt;
-&lt;li&gt;The &lt;strong&gt;&lt;a href=&#34;https://agentgateway.dev&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;agentgateway&lt;/a&gt;&lt;/strong&gt; project, for the gateway in front of it all.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Carlo Pasquale&lt;/strong&gt; (&lt;a href="https://github.com/charlie12345" class="external-link" target="_blank" rel="noopener"&gt;@charlie12345&lt;/a&gt;) for &lt;a href="https://github.com/charlie12345/vLLM-AMD" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;vLLM-AMD&lt;/code&gt;&lt;/a&gt; and the &lt;a href="https://github.com/charlie12345/vllm/tree/rocm-dfly2" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;charlie12345/vllm&lt;/code&gt;&lt;/a&gt; fork: the &lt;code&gt;gfx1151&lt;/code&gt; kernels, the Qwen4 profile, the DFlash2 support, and the memory guard.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;kyuz0&lt;/strong&gt; for &lt;a href="https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;amd-strix-halo-vllm-toolboxes&lt;/code&gt;&lt;/a&gt;, the vLLM-on-Strix-Halo images I started with.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href="https://github.com/vllm-project/vllm" class="external-link" target="_blank" rel="noopener"&gt;vLLM&lt;/a&gt;&lt;/strong&gt; project, and AMD&amp;rsquo;s &lt;strong&gt;&lt;a href="https://github.com/ROCm" class="external-link" target="_blank" rel="noopener"&gt;ROCm&lt;/a&gt;&lt;/strong&gt; and &lt;strong&gt;&lt;a href="https://github.com/ROCm/TheRock" class="external-link" target="_blank" rel="noopener"&gt;TheRock&lt;/a&gt;&lt;/strong&gt; teams.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Qwen&lt;/strong&gt; for &lt;a href="https://huggingface.co/Qwen/Qwen4-35B-A3B" class="external-link" target="_blank" rel="noopener"&gt;&lt;code&gt;Qwen4-35B-A3B&lt;/code&gt;&lt;/a&gt;, and &lt;strong&gt;RadixArk&lt;/strong&gt; for the &lt;a href="https://huggingface.co/RadixArk/Qwen4-35B-A3B-Dflash2" class="external-link" target="_blank" rel="noopener"&gt;DFlash2 drafter&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;The &lt;strong&gt;&lt;a href="https://agentgateway.dev" class="external-link" target="_blank" rel="noopener"&gt;agentgateway&lt;/a&gt;&lt;/strong&gt; project, for the gateway in front of it all.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2 id=&#34;see-also&#34;&gt;
-  See also
-  &lt;a class=&#34;heading-link&#34; href=&#34;#see-also&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="see-also"&gt;
+See also
+&lt;a class="heading-link" href="#see-also"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/amd-halo-vllm-rocm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;dashaun/amd-halo-vllm-rocm&lt;/a&gt;: the repo with the setup guide, quadlet, scripts and results.&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/&#34; &gt;Two DGX Sparks, One Model&lt;/a&gt;: the fast machines in the same fleet.&lt;/li&gt;
-&lt;/ul&gt;
-</description>
-        </item>
-        
-        <item>
-            <title>From Ollama to vLLM on an RTX 5090</title>
-            <link>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</link>
-            <pubDate>Tue, 22 Sep 2026 12:09:27 -0500</pubDate>
-            <author>dashaun@dashaun.com (DaShaun Carter)</author>
-            <guid>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</guid>
-            <description>&lt;h1 id=&#34;from-ollama-to-vllm-on-an-rtx-5090&#34;&gt;
-  From Ollama to vLLM on an RTX 5090
-  &lt;a class=&#34;heading-link&#34; href=&#34;#from-ollama-to-vllm-on-an-rtx-5090&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/amd-halo-vllm-rocm" class="external-link" target="_blank" rel="noopener"&gt;dashaun/amd-halo-vllm-rocm&lt;/a&gt;: the repo with the setup guide, quadlet, scripts and results.&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://dashaun.com/posts/deepseek-v4-flash-2x-dgx-spark/" &gt;Two DGX Sparks, One Model&lt;/a&gt;: the fast machines in the same fleet.&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>From Ollama to vLLM on an RTX 5090</title><link>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</link><pubDate>Tue, 22 Sep 2026 12:09:27 -0500</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/ollama-to-vllm-on-rtx-5090/</guid><description>&lt;h1 id="from-ollama-to-vllm-on-an-rtx-5090"&gt;
+From Ollama to vLLM on an RTX 5090
+&lt;a class="heading-link" href="#from-ollama-to-vllm-on-an-rtx-5090"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h1&gt;
 &lt;p&gt;I run a couple of DGX Sparks with DeepSeek via vLLM and Ray. The RTX 5090 box (kintsugi) was still on Ollama. That split stopped making sense once my agent workflows outgrew what Ollama does well.&lt;/p&gt;
-&lt;h2 id=&#34;why-i-left-ollama&#34;&gt;
-  Why I left Ollama
-  &lt;a class=&#34;heading-link&#34; href=&#34;#why-i-left-ollama&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="why-i-left-ollama"&gt;
+Why I left Ollama
+&lt;a class="heading-link" href="#why-i-left-ollama"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Ollama is fine for one user and one chat. My multi-agent workflows fire dozens of concurrent requests, and Ollama serializes them behind a single model slot. Queues form, latency climbs, and agents stall waiting on each other.&lt;/p&gt;
 &lt;p&gt;vLLM does continuous batching. Requests arrive, get packed into the same forward pass, and everyone gets a turn. Same GPU, but the pipeline stays busy.&lt;/p&gt;
-
-
-&lt;svg viewBox=&#34;0 0 760 420&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Ollama queues requests, vLLM batches them&#34;&gt;
-  &lt;rect width=&#34;760&#34; height=&#34;420&#34; fill=&#34;#ffffff&#34;/&gt;
-  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Multi-agent load&lt;/text&gt;
-
-  &lt;!-- Ollama panel --&gt;
-  &lt;rect x=&#34;24&#34; y=&#34;44&#34; width=&#34;336&#34; height=&#34;340&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;192&#34; y=&#34;70&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;Ollama&lt;/text&gt;
-
-  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; text-anchor=&#34;middle&#34; fill=&#34;#24292f&#34;&gt;
-    &lt;rect x=&#34;44&#34; y=&#34;96&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;0.4s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;116&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;0.4s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 1&lt;/text&gt;
-    &lt;rect x=&#34;44&#34; y=&#34;136&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.0s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;156&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.0s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 2&lt;/text&gt;
-    &lt;rect x=&#34;44&#34; y=&#34;176&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.6s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;196&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;1.6s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 3&lt;/text&gt;
-    &lt;rect x=&#34;44&#34; y=&#34;216&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;2.2s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;&lt;/rect&gt;&lt;text x=&#34;99&#34; y=&#34;236&#34; opacity=&#34;0&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; from=&#34;0&#34; to=&#34;1&#34; begin=&#34;2.2s&#34; dur=&#34;0.3s&#34; fill=&#34;freeze&#34;/&gt;req 4&lt;/text&gt;
-  &lt;/g&gt;
-  &lt;text x=&#34;99&#34; y=&#34;268&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;queue grows&lt;/text&gt;
-
-  &lt;path d=&#34;M 154 200 H 208&#34; stroke=&#34;#d1242f&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-
-  &lt;rect x=&#34;208&#34; y=&#34;140&#34; width=&#34;136&#34; height=&#34;120&#34; rx=&#34;10&#34; fill=&#34;#ffffff&#34; stroke=&#34;#d1242f&#34; stroke-width=&#34;2&#34;/&gt;
-  &lt;text x=&#34;276&#34; y=&#34;186&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;model slot&lt;/text&gt;
-  &lt;text x=&#34;276&#34; y=&#34;206&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;one at a time&lt;/text&gt;
-  &lt;text x=&#34;276&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#d1242f&#34;&gt;1 / N served&lt;/text&gt;
-
-  &lt;!-- vLLM panel --&gt;
-  &lt;rect x=&#34;400&#34; y=&#34;44&#34; width=&#34;336&#34; height=&#34;340&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;568&#34; y=&#34;70&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#1a7f37&#34;&gt;vLLM&lt;/text&gt;
-
-  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; text-anchor=&#34;middle&#34; fill=&#34;#24292f&#34;&gt;
-    &lt;rect x=&#34;420&#34; y=&#34;96&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;116&#34;&gt;req 1&lt;/text&gt;
-    &lt;rect x=&#34;420&#34; y=&#34;136&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;156&#34;&gt;req 2&lt;/text&gt;
-    &lt;rect x=&#34;420&#34; y=&#34;176&#34; width=&#34;110&#34; height=&#34;30&#34; rx=&#34;6&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34;/&gt;&lt;text x=&#34;475&#34; y=&#34;196&#34;&gt;req 3&lt;/text&gt;
-  &lt;/g&gt;
-  &lt;text x=&#34;475&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;in parallel&lt;/text&gt;
-
-  &lt;path d=&#34;M 530 111 C 552 111 552 140 560 140&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-  &lt;path d=&#34;M 530 151 C 552 151 552 160 560 160&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-  &lt;path d=&#34;M 530 191 C 552 191 552 180 560 180&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.6s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-
-  &lt;rect x=&#34;560&#34; y=&#34;130&#34; width=&#34;160&#34; height=&#34;120&#34; rx=&#34;10&#34; fill=&#34;#ffffff&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34;/&gt;
-  &lt;text x=&#34;640&#34; y=&#34;176&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;engine&lt;/text&gt;
-  &lt;text x=&#34;640&#34; y=&#34;196&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;batch&lt;/text&gt;
-  &lt;rect x=&#34;578&#34; y=&#34;212&#34; width=&#34;124&#34; height=&#34;8&#34; rx=&#34;4&#34; fill=&#34;#d0d7de&#34;/&gt;
-  &lt;rect x=&#34;578&#34; y=&#34;212&#34; width=&#34;20&#34; height=&#34;8&#34; rx=&#34;4&#34; fill=&#34;#1a7f37&#34;&gt;&lt;animate attributeName=&#34;width&#34; values=&#34;20;124;20&#34; dur=&#34;2.5s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
-  &lt;text x=&#34;640&#34; y=&#34;240&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;3 / 3 concurrent&lt;/text&gt;
+&lt;svg viewBox="0 0 760 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ollama queues requests, vLLM batches them"&gt;
+&lt;rect width="760" height="420" fill="#ffffff"/&gt;
+&lt;text x="24" y="28" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600" fill="#24292f"&gt;Multi-agent load&lt;/text&gt;
+&lt;!-- Ollama panel --&gt;
+&lt;rect x="24" y="44" width="336" height="340" rx="12" fill="#fafbfc" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="192" y="70" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600" fill="#d1242f"&gt;Ollama&lt;/text&gt;
+&lt;g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" text-anchor="middle" fill="#24292f"&gt;
+&lt;rect x="44" y="96" width="110" height="30" rx="6" fill="#ffffff" stroke="#d1242f" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="0.4s" dur="0.3s" fill="freeze"/&gt;&lt;/rect&gt;&lt;text x="99" y="116" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="0.4s" dur="0.3s" fill="freeze"/&gt;req 1&lt;/text&gt;
+&lt;rect x="44" y="136" width="110" height="30" rx="6" fill="#ffffff" stroke="#d1242f" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="1.0s" dur="0.3s" fill="freeze"/&gt;&lt;/rect&gt;&lt;text x="99" y="156" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="1.0s" dur="0.3s" fill="freeze"/&gt;req 2&lt;/text&gt;
+&lt;rect x="44" y="176" width="110" height="30" rx="6" fill="#ffffff" stroke="#d1242f" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="1.6s" dur="0.3s" fill="freeze"/&gt;&lt;/rect&gt;&lt;text x="99" y="196" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="1.6s" dur="0.3s" fill="freeze"/&gt;req 3&lt;/text&gt;
+&lt;rect x="44" y="216" width="110" height="30" rx="6" fill="#ffffff" stroke="#d1242f" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="2.2s" dur="0.3s" fill="freeze"/&gt;&lt;/rect&gt;&lt;text x="99" y="236" opacity="0"&gt;&lt;animate attributeName="opacity" from="0" to="1" begin="2.2s" dur="0.3s" fill="freeze"/&gt;req 4&lt;/text&gt;
+&lt;/g&gt;
+&lt;text x="99" y="268" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;queue grows&lt;/text&gt;
+&lt;path d="M 154 200 H 208" stroke="#d1242f" stroke-width="2" stroke-dasharray="6 4" fill="none"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;rect x="208" y="140" width="136" height="120" rx="10" fill="#ffffff" stroke="#d1242f" stroke-width="2"/&gt;
+&lt;text x="276" y="186" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;model slot&lt;/text&gt;
+&lt;text x="276" y="206" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;one at a time&lt;/text&gt;
+&lt;text x="276" y="240" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#d1242f"&gt;1 / N served&lt;/text&gt;
+&lt;!-- vLLM panel --&gt;
+&lt;rect x="400" y="44" width="336" height="340" rx="12" fill="#fafbfc" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="568" y="70" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600" fill="#1a7f37"&gt;vLLM&lt;/text&gt;
+&lt;g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" text-anchor="middle" fill="#24292f"&gt;
+&lt;rect x="420" y="96" width="110" height="30" rx="6" fill="#ffffff" stroke="#1a7f37"/&gt;&lt;text x="475" y="116"&gt;req 1&lt;/text&gt;
+&lt;rect x="420" y="136" width="110" height="30" rx="6" fill="#ffffff" stroke="#1a7f37"/&gt;&lt;text x="475" y="156"&gt;req 2&lt;/text&gt;
+&lt;rect x="420" y="176" width="110" height="30" rx="6" fill="#ffffff" stroke="#1a7f37"/&gt;&lt;text x="475" y="196"&gt;req 3&lt;/text&gt;
+&lt;/g&gt;
+&lt;text x="475" y="240" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;in parallel&lt;/text&gt;
+&lt;path d="M 530 111 C 552 111 552 140 560 140" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4" fill="none"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.6s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;path d="M 530 151 C 552 151 552 160 560 160" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4" fill="none"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.6s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;path d="M 530 191 C 552 191 552 180 560 180" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4" fill="none"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.6s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;rect x="560" y="130" width="160" height="120" rx="10" fill="#ffffff" stroke="#1a7f37" stroke-width="2"/&gt;
+&lt;text x="640" y="176" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;engine&lt;/text&gt;
+&lt;text x="640" y="196" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;batch&lt;/text&gt;
+&lt;rect x="578" y="212" width="124" height="8" rx="4" fill="#d0d7de"/&gt;
+&lt;rect x="578" y="212" width="20" height="8" rx="4" fill="#1a7f37"&gt;&lt;animate attributeName="width" values="20;124;20" dur="2.5s" repeatCount="indefinite"/&gt;&lt;/rect&gt;
+&lt;text x="640" y="240" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#1a7f37"&gt;3 / 3 concurrent&lt;/text&gt;
 &lt;/svg&gt;
-
-&lt;h2 id=&#34;the-box-before&#34;&gt;
-  The box before
-  &lt;a class=&#34;heading-link&#34; href=&#34;#the-box-before&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="the-box-before"&gt;
+The box before
+&lt;a class="heading-link" href="#the-box-before"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;kintsugi ran Ollama with eleven models: a few Qwen sizes, Llama 3.x, Phi-4, Granite, an embedding model, and two FLUX diffusion models. The FLUX models moved to a 4090 / M4 because vLLM does not serve diffusion image models. It serves LLMs.&lt;/p&gt;
-&lt;h2 id=&#34;picking-a-model&#34;&gt;
-  Picking a model
-  &lt;a class=&#34;heading-link&#34; href=&#34;#picking-a-model&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="picking-a-model"&gt;
+Picking a model
+&lt;a class="heading-link" href="#picking-a-model"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;For a 32 GB card the sweet spot is a MoE with sparse active params: fast because only a slice of the network runs per token, small enough to quantize into the card. That pointed at Qwen3-Coder-30B-A3B (30B total, 3.3B active).&lt;/p&gt;
 &lt;p&gt;Then the quantization decision.&lt;/p&gt;
-
-
-&lt;svg viewBox=&#34;0 0 760 300&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Model quantization decision&#34;&gt;
-  &lt;rect width=&#34;760&#34; height=&#34;300&#34; fill=&#34;#ffffff&#34;/&gt;
-  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Qwen3-Coder-30B-A3B on 32 GB&lt;/text&gt;
-  &lt;text x=&#34;24&#34; y=&#34;48&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;30B total · 3.3B active · MoE&lt;/text&gt;
-
-  &lt;!-- row 1: official AWQ --&gt;
-  &lt;rect x=&#34;24&#34; y=&#34;66&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;48&#34; y=&#34;90&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Official AWQ&lt;/text&gt;
-  &lt;text x=&#34;48&#34; y=&#34;110&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;gated · needs HF token and license&lt;/text&gt;
-  &lt;text x=&#34;668&#34; y=&#34;102&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;20&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;✗&lt;/text&gt;
-
-  &lt;!-- row 2: official FP8 --&gt;
-  &lt;rect x=&#34;24&#34; y=&#34;134&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;48&#34; y=&#34;158&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Official FP8&lt;/text&gt;
-  &lt;text x=&#34;48&#34; y=&#34;178&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;~30.5 GB weights · no KV cache headroom in 32 GB&lt;/text&gt;
-  &lt;text x=&#34;668&#34; y=&#34;170&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;20&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;✗&lt;/text&gt;
-
-  &lt;!-- row 3: chosen --&gt;
-  &lt;rect x=&#34;24&#34; y=&#34;202&#34; width=&#34;580&#34; height=&#34;56&#34; rx=&#34;10&#34; fill=&#34;#f6fff8&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34;/&gt;
-  &lt;text x=&#34;48&#34; y=&#34;226&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;cyankiwi INT4&lt;/text&gt;
-  &lt;text x=&#34;48&#34; y=&#34;246&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;open · ~16 GB · auto-detected (compressed-tensors)&lt;/text&gt;
-  &lt;rect x=&#34;620&#34; y=&#34;214&#34; width=&#34;96&#34; height=&#34;28&#34; rx=&#34;14&#34; fill=&#34;#1a7f37&#34;/&gt;
-  &lt;text x=&#34;668&#34; y=&#34;233&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;chosen&lt;/text&gt;
-  &lt;path d=&#34;M 648 270 l 12 12 l 22 -22&#34; fill=&#34;none&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;3&#34; stroke-linecap=&#34;round&#34; stroke-linejoin=&#34;round&#34; pathLength=&#34;1&#34; stroke-dasharray=&#34;1 1&#34; stroke-dashoffset=&#34;1&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;1&#34; to=&#34;0&#34; dur=&#34;0.5s&#34; begin=&#34;1s&#34; fill=&#34;freeze&#34;/&gt;&lt;/path&gt;
+&lt;svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Model quantization decision"&gt;
+&lt;rect width="760" height="300" fill="#ffffff"/&gt;
+&lt;text x="24" y="28" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600" fill="#24292f"&gt;Qwen3-Coder-30B-A3B on 32 GB&lt;/text&gt;
+&lt;text x="24" y="48" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#57606a"&gt;30B total · 3.3B active · MoE&lt;/text&gt;
+&lt;!-- row 1: official AWQ --&gt;
+&lt;rect x="24" y="66" width="580" height="56" rx="10" fill="#fafbfc" stroke="#d0d7de" stroke-width="1.5"/&gt;
+&lt;text x="48" y="90" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;Official AWQ&lt;/text&gt;
+&lt;text x="48" y="110" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#57606a"&gt;gated · needs HF token and license&lt;/text&gt;
+&lt;text x="668" y="102" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="20" font-weight="600" fill="#d1242f"&gt;✗&lt;/text&gt;
+&lt;!-- row 2: official FP8 --&gt;
+&lt;rect x="24" y="134" width="580" height="56" rx="10" fill="#fafbfc" stroke="#d0d7de" stroke-width="1.5"/&gt;
+&lt;text x="48" y="158" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;Official FP8&lt;/text&gt;
+&lt;text x="48" y="178" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#57606a"&gt;~30.5 GB weights · no KV cache headroom in 32 GB&lt;/text&gt;
+&lt;text x="668" y="170" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="20" font-weight="600" fill="#d1242f"&gt;✗&lt;/text&gt;
+&lt;!-- row 3: chosen --&gt;
+&lt;rect x="24" y="202" width="580" height="56" rx="10" fill="#f6fff8" stroke="#1a7f37" stroke-width="2"/&gt;
+&lt;text x="48" y="226" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;cyankiwi INT4&lt;/text&gt;
+&lt;text x="48" y="246" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" fill="#57606a"&gt;open · ~16 GB · auto-detected (compressed-tensors)&lt;/text&gt;
+&lt;rect x="620" y="214" width="96" height="28" rx="14" fill="#1a7f37"/&gt;
+&lt;text x="668" y="233" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#ffffff"&gt;chosen&lt;/text&gt;
+&lt;path d="M 648 270 l 12 12 l 22 -22" fill="none" stroke="#1a7f37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"&gt;&lt;animate attributeName="stroke-dashoffset" from="1" to="0" dur="0.5s" begin="1s" fill="freeze"/&gt;&lt;/path&gt;
 &lt;/svg&gt;
-
 &lt;p&gt;I serve one model, no swap logic. vLLM keeps weights in VRAM for the life of the process, so unlike Ollama there is no load and unload. With one model that is exactly what I want.&lt;/p&gt;
-&lt;h2 id=&#34;how-it-runs&#34;&gt;
-  How it runs
-  &lt;a class=&#34;heading-link&#34; href=&#34;#how-it-runs&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="how-it-runs"&gt;
+How it runs
+&lt;a class="heading-link" href="#how-it-runs"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;The repo is self-contained: a compose file, a setup script, and a systemd unit. &lt;code&gt;sudo ./scripts/setup.sh&lt;/code&gt; installs Docker and the NVIDIA Container Toolkit if missing, wires the nvidia runtime, installs the unit, and starts the stack. The unit plus &lt;code&gt;restart: unless-stopped&lt;/code&gt; mean the box comes back serving after a reboot.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;git clone https://github.com/dashaun/rtx5090-vllm
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020&#34;&gt;cd&lt;/span&gt; rtx5090-vllm
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;sudo ./scripts/setup.sh
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;curl localhost:8000/v1/models
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;git clone https://github.com/dashaun/rtx5090-vllm
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#007020"&gt;cd&lt;/span&gt; rtx5090-vllm
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;sudo ./scripts/setup.sh
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;curl localhost:8000/v1/models
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;
-
-&lt;svg viewBox=&#34;0 0 760 400&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;kintsugi architecture&#34;&gt;
-  &lt;rect width=&#34;760&#34; height=&#34;400&#34; fill=&#34;#ffffff&#34;/&gt;
-  &lt;text x=&#34;24&#34; y=&#34;28&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;14&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agents&lt;/text&gt;
-
-  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34;&gt;
-    &lt;rect x=&#34;24&#34; y=&#34;44&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-    &lt;text x=&#34;89&#34; y=&#34;68&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
-    &lt;text x=&#34;89&#34; y=&#34;86&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;Cline&lt;/text&gt;
-    &lt;rect x=&#34;24&#34; y=&#34;116&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-    &lt;text x=&#34;89&#34; y=&#34;140&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
-    &lt;text x=&#34;89&#34; y=&#34;158&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;LangChain&lt;/text&gt;
-    &lt;rect x=&#34;24&#34; y=&#34;188&#34; width=&#34;130&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-    &lt;text x=&#34;89&#34; y=&#34;212&#34; text-anchor=&#34;middle&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Agent&lt;/text&gt;
-    &lt;text x=&#34;89&#34; y=&#34;230&#34; text-anchor=&#34;middle&#34; fill=&#34;#57606a&#34;&gt;Qwen Code&lt;/text&gt;
-  &lt;/g&gt;
-
-  &lt;g stroke=&#34;#0969da&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34; fill=&#34;none&#34;&gt;
-    &lt;path d=&#34;M 154 72 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-    &lt;path d=&#34;M 154 144 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-    &lt;path d=&#34;M 154 216 H 300&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;0.8s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-  &lt;/g&gt;
-
-  &lt;rect x=&#34;300&#34; y=&#34;40&#34; width=&#34;250&#34; height=&#34;320&#34; rx=&#34;12&#34; fill=&#34;#fafbfc&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;425&#34; y=&#34;66&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;vLLM · Docker&lt;/text&gt;
-
-  &lt;rect x=&#34;322&#34; y=&#34;84&#34; width=&#34;206&#34; height=&#34;56&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#0969da&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;425&#34; y=&#34;106&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#0969da&#34;&gt;API server&lt;/text&gt;
-  &lt;text x=&#34;425&#34; y=&#34;124&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;POST /v1/chat/completions&lt;/text&gt;
-
-  &lt;rect x=&#34;322&#34; y=&#34;164&#34; width=&#34;206&#34; height=&#34;64&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;425&#34; y=&#34;186&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;Engine&lt;/text&gt;
-  &lt;text x=&#34;425&#34; y=&#34;204&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;continuous batching&lt;/text&gt;
-  &lt;rect x=&#34;340&#34; y=&#34;214&#34; width=&#34;170&#34; height=&#34;6&#34; rx=&#34;3&#34; fill=&#34;#d0d7de&#34;/&gt;
-  &lt;rect x=&#34;340&#34; y=&#34;214&#34; width=&#34;20&#34; height=&#34;6&#34; rx=&#34;3&#34; fill=&#34;#0969da&#34;&gt;&lt;animate attributeName=&#34;width&#34; values=&#34;20;170;20&#34; dur=&#34;3s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
-
-  &lt;rect x=&#34;322&#34; y=&#34;252&#34; width=&#34;206&#34; height=&#34;64&#34; rx=&#34;8&#34; fill=&#34;#ffffff&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;text x=&#34;425&#34; y=&#34;274&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;qwen3-coder&lt;/text&gt;
-  &lt;text x=&#34;425&#34; y=&#34;292&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;30B-A3B · INT4 · 16 GB&lt;/text&gt;
-
-  &lt;g stroke=&#34;#24292f&#34; stroke-width=&#34;2&#34; fill=&#34;none&#34;&gt;
-    &lt;path d=&#34;M 425 140 V 164&#34;/&gt;
-    &lt;path d=&#34;M 425 228 V 252&#34;/&gt;
-    &lt;path d=&#34;M 528 284 H 590&#34;/&gt;
-  &lt;/g&gt;
-
-  &lt;rect x=&#34;590&#34; y=&#34;120&#34; width=&#34;150&#34; height=&#34;130&#34; rx=&#34;12&#34; fill=&#34;#f6f8fa&#34; stroke=&#34;#24292f&#34; stroke-width=&#34;1.5&#34;/&gt;
-  &lt;rect x=&#34;590&#34; y=&#34;120&#34; width=&#34;150&#34; height=&#34;130&#34; rx=&#34;12&#34; fill=&#34;none&#34; stroke=&#34;#0969da&#34; stroke-width=&#34;2&#34;&gt;&lt;animate attributeName=&#34;opacity&#34; values=&#34;0.3;1;0.3&#34; dur=&#34;2s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/rect&gt;
-  &lt;text x=&#34;665&#34; y=&#34;146&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;12&#34; font-weight=&#34;600&#34; fill=&#34;#24292f&#34;&gt;RTX 5090&lt;/text&gt;
-  &lt;g fill=&#34;#0969da&#34;&gt;
-    &lt;rect x=&#34;612&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-    &lt;rect x=&#34;640&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-    &lt;rect x=&#34;668&#34; y=&#34;162&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-    &lt;rect x=&#34;612&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-    &lt;rect x=&#34;640&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-    &lt;rect x=&#34;668&#34; y=&#34;190&#34; width=&#34;20&#34; height=&#34;20&#34; rx=&#34;4&#34;/&gt;
-  &lt;/g&gt;
-  &lt;text x=&#34;665&#34; y=&#34;238&#34; text-anchor=&#34;middle&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;32 GB&lt;/text&gt;
-
-  &lt;path d=&#34;M 590 300 C 500 340, 320 340, 154 240&#34; fill=&#34;none&#34; stroke=&#34;#1a7f37&#34; stroke-width=&#34;2&#34; stroke-dasharray=&#34;6 4&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;0&#34; to=&#34;-20&#34; dur=&#34;1.2s&#34; repeatCount=&#34;indefinite&#34;/&gt;&lt;/path&gt;
-  &lt;text x=&#34;330&#34; y=&#34;362&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#1a7f37&#34;&gt;tokens back to agents&lt;/text&gt;
-
-  &lt;text x=&#34;24&#34; y=&#34;382&#34; font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34; font-size=&#34;11&#34; fill=&#34;#57606a&#34;&gt;kintsugi · Ubuntu · systemd restarts it on boot&lt;/text&gt;
+&lt;svg viewBox="0 0 760 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="kintsugi architecture"&gt;
+&lt;rect width="760" height="400" fill="#ffffff"/&gt;
+&lt;text x="24" y="28" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600" fill="#24292f"&gt;Agents&lt;/text&gt;
+&lt;g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12"&gt;
+&lt;rect x="24" y="44" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="89" y="68" text-anchor="middle" font-weight="600" fill="#24292f"&gt;Agent&lt;/text&gt;
+&lt;text x="89" y="86" text-anchor="middle" fill="#57606a"&gt;Cline&lt;/text&gt;
+&lt;rect x="24" y="116" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="89" y="140" text-anchor="middle" font-weight="600" fill="#24292f"&gt;Agent&lt;/text&gt;
+&lt;text x="89" y="158" text-anchor="middle" fill="#57606a"&gt;LangChain&lt;/text&gt;
+&lt;rect x="24" y="188" width="130" height="56" rx="8" fill="#f6f8fa" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="89" y="212" text-anchor="middle" font-weight="600" fill="#24292f"&gt;Agent&lt;/text&gt;
+&lt;text x="89" y="230" text-anchor="middle" fill="#57606a"&gt;Qwen Code&lt;/text&gt;
+&lt;/g&gt;
+&lt;g stroke="#0969da" stroke-width="2" stroke-dasharray="6 4" fill="none"&gt;
+&lt;path d="M 154 72 H 300"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;path d="M 154 144 H 300"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;path d="M 154 216 H 300"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="0.8s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;/g&gt;
+&lt;rect x="300" y="40" width="250" height="320" rx="12" fill="#fafbfc" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="425" y="66" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" fill="#24292f"&gt;vLLM · Docker&lt;/text&gt;
+&lt;rect x="322" y="84" width="206" height="56" rx="8" fill="#ffffff" stroke="#0969da" stroke-width="1.5"/&gt;
+&lt;text x="425" y="106" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#0969da"&gt;API server&lt;/text&gt;
+&lt;text x="425" y="124" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;POST /v1/chat/completions&lt;/text&gt;
+&lt;rect x="322" y="164" width="206" height="64" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="425" y="186" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#24292f"&gt;Engine&lt;/text&gt;
+&lt;text x="425" y="204" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;continuous batching&lt;/text&gt;
+&lt;rect x="340" y="214" width="170" height="6" rx="3" fill="#d0d7de"/&gt;
+&lt;rect x="340" y="214" width="20" height="6" rx="3" fill="#0969da"&gt;&lt;animate attributeName="width" values="20;170;20" dur="3s" repeatCount="indefinite"/&gt;&lt;/rect&gt;
+&lt;rect x="322" y="252" width="206" height="64" rx="8" fill="#ffffff" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;text x="425" y="274" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#24292f"&gt;qwen3-coder&lt;/text&gt;
+&lt;text x="425" y="292" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;30B-A3B · INT4 · 16 GB&lt;/text&gt;
+&lt;g stroke="#24292f" stroke-width="2" fill="none"&gt;
+&lt;path d="M 425 140 V 164"/&gt;
+&lt;path d="M 425 228 V 252"/&gt;
+&lt;path d="M 528 284 H 590"/&gt;
+&lt;/g&gt;
+&lt;rect x="590" y="120" width="150" height="130" rx="12" fill="#f6f8fa" stroke="#24292f" stroke-width="1.5"/&gt;
+&lt;rect x="590" y="120" width="150" height="130" rx="12" fill="none" stroke="#0969da" stroke-width="2"&gt;&lt;animate attributeName="opacity" values="0.3;1;0.3" dur="2s" repeatCount="indefinite"/&gt;&lt;/rect&gt;
+&lt;text x="665" y="146" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="12" font-weight="600" fill="#24292f"&gt;RTX 5090&lt;/text&gt;
+&lt;g fill="#0969da"&gt;
+&lt;rect x="612" y="162" width="20" height="20" rx="4"/&gt;
+&lt;rect x="640" y="162" width="20" height="20" rx="4"/&gt;
+&lt;rect x="668" y="162" width="20" height="20" rx="4"/&gt;
+&lt;rect x="612" y="190" width="20" height="20" rx="4"/&gt;
+&lt;rect x="640" y="190" width="20" height="20" rx="4"/&gt;
+&lt;rect x="668" y="190" width="20" height="20" rx="4"/&gt;
+&lt;/g&gt;
+&lt;text x="665" y="238" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;32 GB&lt;/text&gt;
+&lt;path d="M 590 300 C 500 340, 320 340, 154 240" fill="none" stroke="#1a7f37" stroke-width="2" stroke-dasharray="6 4"&gt;&lt;animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.2s" repeatCount="indefinite"/&gt;&lt;/path&gt;
+&lt;text x="330" y="362" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#1a7f37"&gt;tokens back to agents&lt;/text&gt;
+&lt;text x="24" y="382" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" fill="#57606a"&gt;kintsugi · Ubuntu · systemd restarts it on boot&lt;/text&gt;
 &lt;/svg&gt;
-
-&lt;h2 id=&#34;what-bit-us&#34;&gt;
-  What bit us
-  &lt;a class=&#34;heading-link&#34; href=&#34;#what-bit-us&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="what-bit-us"&gt;
+What bit us
+&lt;a class="heading-link" href="#what-bit-us"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Everything looked simple until it ran. Four problems, each with a clear cause once we found it.&lt;/p&gt;
-
-
-&lt;svg viewBox=&#34;0 0 760 500&#34; xmlns=&#34;http://www.w3.org/2000/svg&#34; role=&#34;img&#34; aria-label=&#34;Deployment problems and fixes&#34;&gt;
-  &lt;rect width=&#34;760&#34; height=&#34;500&#34; fill=&#34;#ffffff&#34;/&gt;
-  &lt;line x1=&#34;60&#34; y1=&#34;80&#34; x2=&#34;60&#34; y2=&#34;440&#34; stroke=&#34;#d0d7de&#34; stroke-width=&#34;3&#34; pathLength=&#34;1&#34; stroke-dasharray=&#34;1 1&#34; stroke-dashoffset=&#34;1&#34;&gt;&lt;animate attributeName=&#34;stroke-dashoffset&#34; from=&#34;1&#34; to=&#34;0&#34; dur=&#34;1.6s&#34; fill=&#34;freeze&#34;/&gt;&lt;/line&gt;
-
-  &lt;g font-family=&#34;ui-monospace,SFMono-Regular,Menlo,monospace&#34;&gt;
-    &lt;!-- item 1 --&gt;
-    &lt;circle cx=&#34;60&#34; cy=&#34;96&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;101&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;1&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;88&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;nvidia-smi fails&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;108&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: driver updated, kernel module stale, box up 10 days&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;126&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: reboot&lt;/text&gt;
-
-    &lt;!-- item 2 --&gt;
-    &lt;circle cx=&#34;60&#34; cy=&#34;196&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;201&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;2&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;188&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;unknown or invalid runtime name: nvidia&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;208&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: rootless vs system Docker; daemon.json not reloaded&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;226&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: target system daemon, systemctl restart docker&lt;/text&gt;
-
-    &lt;!-- item 3 --&gt;
-    &lt;circle cx=&#34;60&#34; cy=&#34;296&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;301&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;3&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;288&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;compressed-tensors does not match awq&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;308&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: model is INT4 compressed-tensors despite the AWQ name&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;326&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: drop --quantization awq, let vLLM read the config&lt;/text&gt;
-
-    &lt;!-- item 4 --&gt;
-    &lt;circle cx=&#34;60&#34; cy=&#34;396&#34; r=&#34;16&#34; fill=&#34;#24292f&#34;/&gt;&lt;text x=&#34;60&#34; y=&#34;401&#34; text-anchor=&#34;middle&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#ffffff&#34;&gt;4&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;388&#34; font-size=&#34;13&#34; font-weight=&#34;600&#34; fill=&#34;#d1242f&#34;&gt;17 GB of weights in a literal ~ dir&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;408&#34; font-size=&#34;12&#34; fill=&#34;#57606a&#34;&gt;cause: Compose does not expand ~ in volume paths&lt;/text&gt;
-    &lt;text x=&#34;96&#34; y=&#34;426&#34; font-size=&#34;12&#34; fill=&#34;#1a7f37&#34;&gt;fix: mount ./.cache/huggingface relative to the project&lt;/text&gt;
-  &lt;/g&gt;
+&lt;svg viewBox="0 0 760 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Deployment problems and fixes"&gt;
+&lt;rect width="760" height="500" fill="#ffffff"/&gt;
+&lt;line x1="60" y1="80" x2="60" y2="440" stroke="#d0d7de" stroke-width="3" pathLength="1" stroke-dasharray="1 1" stroke-dashoffset="1"&gt;&lt;animate attributeName="stroke-dashoffset" from="1" to="0" dur="1.6s" fill="freeze"/&gt;&lt;/line&gt;
+&lt;g font-family="ui-monospace,SFMono-Regular,Menlo,monospace"&gt;
+&lt;!-- item 1 --&gt;
+&lt;circle cx="60" cy="96" r="16" fill="#24292f"/&gt;&lt;text x="60" y="101" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff"&gt;1&lt;/text&gt;
+&lt;text x="96" y="88" font-size="13" font-weight="600" fill="#d1242f"&gt;nvidia-smi fails&lt;/text&gt;
+&lt;text x="96" y="108" font-size="12" fill="#57606a"&gt;cause: driver updated, kernel module stale, box up 10 days&lt;/text&gt;
+&lt;text x="96" y="126" font-size="12" fill="#1a7f37"&gt;fix: reboot&lt;/text&gt;
+&lt;!-- item 2 --&gt;
+&lt;circle cx="60" cy="196" r="16" fill="#24292f"/&gt;&lt;text x="60" y="201" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff"&gt;2&lt;/text&gt;
+&lt;text x="96" y="188" font-size="13" font-weight="600" fill="#d1242f"&gt;unknown or invalid runtime name: nvidia&lt;/text&gt;
+&lt;text x="96" y="208" font-size="12" fill="#57606a"&gt;cause: rootless vs system Docker; daemon.json not reloaded&lt;/text&gt;
+&lt;text x="96" y="226" font-size="12" fill="#1a7f37"&gt;fix: target system daemon, systemctl restart docker&lt;/text&gt;
+&lt;!-- item 3 --&gt;
+&lt;circle cx="60" cy="296" r="16" fill="#24292f"/&gt;&lt;text x="60" y="301" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff"&gt;3&lt;/text&gt;
+&lt;text x="96" y="288" font-size="13" font-weight="600" fill="#d1242f"&gt;compressed-tensors does not match awq&lt;/text&gt;
+&lt;text x="96" y="308" font-size="12" fill="#57606a"&gt;cause: model is INT4 compressed-tensors despite the AWQ name&lt;/text&gt;
+&lt;text x="96" y="326" font-size="12" fill="#1a7f37"&gt;fix: drop --quantization awq, let vLLM read the config&lt;/text&gt;
+&lt;!-- item 4 --&gt;
+&lt;circle cx="60" cy="396" r="16" fill="#24292f"/&gt;&lt;text x="60" y="401" text-anchor="middle" font-size="13" font-weight="600" fill="#ffffff"&gt;4&lt;/text&gt;
+&lt;text x="96" y="388" font-size="13" font-weight="600" fill="#d1242f"&gt;17 GB of weights in a literal ~ dir&lt;/text&gt;
+&lt;text x="96" y="408" font-size="12" fill="#57606a"&gt;cause: Compose does not expand ~ in volume paths&lt;/text&gt;
+&lt;text x="96" y="426" font-size="12" fill="#1a7f37"&gt;fix: mount ./.cache/huggingface relative to the project&lt;/text&gt;
+&lt;/g&gt;
 &lt;/svg&gt;
-
 &lt;ol&gt;
 &lt;li&gt;
 &lt;p&gt;&lt;code&gt;nvidia-smi&lt;/code&gt; failed with a driver/library mismatch. The driver had been updated, the kernel module was stale, and the box had been up for ten days. Fix: reboot.&lt;/p&gt;
@@ -532,12 +469,12 @@
 &lt;p&gt;A few days in I found 17 GB of model weights inside a directory literally named &lt;code&gt;~&lt;/code&gt;. Compose does not expand &lt;code&gt;~&lt;/code&gt; in volume paths, so the cache mount created a literal directory. Fix: mount &lt;code&gt;./.cache/huggingface&lt;/code&gt;, which Compose resolves relative to the project. The cache is gitignored, so the repo stays clean.&lt;/p&gt;
 &lt;/li&gt;
 &lt;/ol&gt;
-&lt;h2 id=&#34;decisions-that-stuck&#34;&gt;
-  Decisions that stuck
-  &lt;a class=&#34;heading-link&#34; href=&#34;#decisions-that-stuck&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="decisions-that-stuck"&gt;
+Decisions that stuck
+&lt;a class="heading-link" href="#decisions-that-stuck"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;System Docker, not rootless, for the service. The systemd unit runs compose as root, and rootless Docker ignores /etc/docker/daemon.json.&lt;/li&gt;
@@ -545,18 +482,13 @@
 &lt;li&gt;One model, no swap. A second model means a second compose service, not Ollama-style load and unload.&lt;/li&gt;
 &lt;li&gt;Model cache in the repo under &lt;code&gt;.cache&lt;/code&gt;, so &lt;code&gt;git pull&lt;/code&gt; plus a restart updates the stack without re-downloading weights.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h2 id=&#34;where-it-landed&#34;&gt;
-  Where it landed
-  &lt;a class=&#34;heading-link&#34; href=&#34;#where-it-landed&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="where-it-landed"&gt;
+Where it landed
+&lt;a class="heading-link" href="#where-it-landed"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;Public repo: &lt;a href=&#34;https://github.com/dashaun/rtx5090-vllm&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://github.com/dashaun/rtx5090-vllm&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Public repo: &lt;a href="https://github.com/dashaun/rtx5090-vllm" class="external-link" target="_blank" rel="noopener"&gt;https://github.com/dashaun/rtx5090-vllm&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;An OpenAI-compatible endpoint at &lt;code&gt;http://kintsugi:8000/v1&lt;/code&gt; serving &lt;code&gt;qwen3-coder&lt;/code&gt;. Point Spring AI or your favorite agent harness at it. Ollama is uninstalled and its ~94 GB of models are gone from the box.&lt;/p&gt;
-&lt;p&gt;If you have outgrown Ollama, clone it and take it for a spin. The setup script is the whole story: one command, reboot safe.&lt;/p&gt;
-</description>
-        </item>
-        
-    </channel>
-</rss>
+&lt;p&gt;If you have outgrown Ollama, clone it and take it for a spin. The setup script is the whole story: one command, reboot safe.&lt;/p&gt;</description></item></channel></rss>

@@ -1,124 +1,107 @@
-<?xml version="1.0" encoding="utf-8" standalone="yes"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
-    <channel>
-        <title>Maven on DaShaun</title>
-        <link>https://dashaun.com/tags/maven/</link>
-        <description>Recent content in Maven on DaShaun</description>
-        <generator>Hugo -- gohugo.io</generator>
-        <language>en-us</language>
-        <managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor>
-        <webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster>
-        <lastBuildDate>Tue, 15 Dec 2026 01:38:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/maven/index.xml" rel="self" type="application/rss+xml" />
-        <item>
-            <title>AGENTS.md for Spring AI Agent: spring-ai-agents-md 0.1.0</title>
-            <link>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</link>
-            <pubDate>Tue, 15 Dec 2026 01:38:00 -0600</pubDate>
-            <author>dashaun@dashaun.com (DaShaun Carter)</author>
-            <guid>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</guid>
-            <description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; is a Spring Boot starter that adds the AGENTS.md files that apply to a directory to the system message of every Spring AI ChatClient request. It works with &lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; without any changes, and each subagent in a graph can follow its own workspace&amp;rsquo;s AGENTS.md. Version 0.1.0 is available now from a public Maven repository that needs no credentials, and the &lt;a href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34; &gt;install steps&lt;/a&gt; are below.&lt;/p&gt;
-&lt;p&gt;In August I wrote about &lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;the Repository Steward&lt;/a&gt;, the coding agent I built to prove that &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md&lt;/a&gt; works. I ended that post hoping to get the project into &lt;a href=&#34;https://github.com/spring-ai-community&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-community&lt;/a&gt;. That is still the goal, and the last few days were about getting ready for it.&lt;/p&gt;
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Maven on DaShaun</title><link>https://dashaun.com/tags/maven/</link><description>Recent content in Maven on DaShaun</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor><webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster><lastBuildDate>Tue, 15 Dec 2026 01:38:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/maven/index.xml" rel="self" type="application/rss+xml"/><item><title>AGENTS.md for Spring AI Agent: spring-ai-agents-md 0.1.0</title><link>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</link><pubDate>Tue, 15 Dec 2026 01:38:00 -0600</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/spring-ai-agents-md-0-1-0/</guid><description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; &lt;a href="https://github.com/dashaun/spring-ai-agents-md" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-agents-md&lt;/a&gt; is a Spring Boot starter that adds the AGENTS.md files that apply to a directory to the system message of every Spring AI ChatClient request. It works with &lt;a href="https://github.com/spring-projects-experimental/spring-ai-agent" class="external-link" target="_blank" rel="noopener"&gt;Spring AI Agent&lt;/a&gt; without any changes, and each subagent in a graph can follow its own workspace&amp;rsquo;s AGENTS.md. Version 0.1.0 is available now from a public Maven repository that needs no credentials, and the &lt;a href="#how-do-i-install-spring-ai-agents-md-010" &gt;install steps&lt;/a&gt; are below.&lt;/p&gt;
+&lt;p&gt;In August I wrote about &lt;a href="https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/" &gt;the Repository Steward&lt;/a&gt;, the coding agent I built to prove that &lt;a href="https://github.com/dashaun/spring-ai-agents-md" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-agents-md&lt;/a&gt; works. I ended that post hoping to get the project into &lt;a href="https://github.com/spring-ai-community" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-community&lt;/a&gt;. That is still the goal, and the last few days were about getting ready for it.&lt;/p&gt;
 &lt;p&gt;I tried the starter with Spring AI Agent, and it worked without any changes. A real model then showed me a problem that I fixed with one new property. I cleaned up the README, and I published 0.1.0, so you can try it without cloning anything.&lt;/p&gt;
-&lt;h2 id=&#34;looking-like-a-spring-ai-community-project&#34;&gt;
-  Looking like a Spring AI Community project
-  &lt;a class=&#34;heading-link&#34; href=&#34;#looking-like-a-spring-ai-community-project&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="looking-like-a-spring-ai-community-project"&gt;
+Looking like a Spring AI Community project
+&lt;a class="heading-link" href="#looking-like-a-spring-ai-community-project"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;Before asking anyone to adopt the project, I wanted it to look like the projects that are already there. I used &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-agentcore&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agentcore&lt;/a&gt; and &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-decision-extensions&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-decision-extensions&lt;/a&gt; as my reference. Every source file now has a license header and Javadoc. Checkstyle runs in the Maven validate phase and fails the build on violations. The configuration properties became an immutable record, and the advisor builder gained an order method that validates its value the way decision-extensions does.&lt;/p&gt;
+&lt;p&gt;Before asking anyone to adopt the project, I wanted it to look like the projects that are already there. I used &lt;a href="https://github.com/spring-ai-community/spring-ai-agentcore" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-agentcore&lt;/a&gt; and &lt;a href="https://github.com/spring-ai-community/spring-ai-decision-extensions" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-decision-extensions&lt;/a&gt; as my reference. Every source file now has a license header and Javadoc. Checkstyle runs in the Maven validate phase and fails the build on violations. The configuration properties became an immutable record, and the advisor builder gained an order method that validates its value the way decision-extensions does.&lt;/p&gt;
 &lt;p&gt;The starter now supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1. CI builds and tests nine combinations before anything merges:&lt;/p&gt;
 &lt;table&gt;
-	&lt;thead&gt;
-			&lt;tr&gt;
-					&lt;th style=&#34;text-align: left&#34;&gt;&lt;/th&gt;
-					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.0&lt;/th&gt;
-					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.0.3&lt;/th&gt;
-					&lt;th style=&#34;text-align: center&#34;&gt;Spring AI 2.1.0&lt;/th&gt;
-			&lt;/tr&gt;
-	&lt;/thead&gt;
-	&lt;tbody&gt;
-			&lt;tr&gt;
-					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.0&lt;/strong&gt;&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.1.3&lt;/strong&gt;&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-			&lt;/tr&gt;
-			&lt;tr&gt;
-					&lt;td style=&#34;text-align: left&#34;&gt;&lt;strong&gt;Boot 4.2.0&lt;/strong&gt;&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-					&lt;td style=&#34;text-align: center&#34;&gt;✅&lt;/td&gt;
-			&lt;/tr&gt;
-	&lt;/tbody&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th style="text-align: left"&gt;&lt;/th&gt;
+&lt;th style="text-align: center"&gt;Spring AI 2.0.0&lt;/th&gt;
+&lt;th style="text-align: center"&gt;Spring AI 2.0.3&lt;/th&gt;
+&lt;th style="text-align: center"&gt;Spring AI 2.1.0&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;strong&gt;Boot 4.1.0&lt;/strong&gt;&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;strong&gt;Boot 4.1.3&lt;/strong&gt;&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td style="text-align: left"&gt;&lt;strong&gt;Boot 4.2.0&lt;/strong&gt;&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;td style="text-align: center"&gt;✅&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
 &lt;/table&gt;
 &lt;p&gt;The starter does not force a version on your application. Its published POM declares the lowest supported versions, and your Spring Boot and Spring AI dependency management overrides them.&lt;/p&gt;
-&lt;h2 id=&#34;how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
-  How do I use AGENTS.md with Spring AI Agent?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-spring-ai-agent&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="how-do-i-use-agentsmd-with-spring-ai-agent"&gt;
+How do I use AGENTS.md with Spring AI Agent?
+&lt;a class="heading-link" href="#how-do-i-use-agentsmd-with-spring-ai-agent"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;p&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt; is an incubating project for building agents, graphs, and subagents on top of Spring AI. I wanted to know two things. Would the starter work there, and what would I have to change?&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://github.com/spring-projects-experimental/spring-ai-agent" class="external-link" target="_blank" rel="noopener"&gt;Spring AI Agent&lt;/a&gt; is an incubating project for building agents, graphs, and subagents on top of Spring AI. I wanted to know two things. Would the starter work there, and what would I have to change?&lt;/p&gt;
 &lt;p&gt;The first answer surprised me, because it &amp;ldquo;just worked.&amp;rdquo; A ChatClientAgent sends every model round through the ChatClient advisor chain, including streaming runs and every round of a tool loop. The starter already attaches its AgentsMdSystemAdvisor to Spring AI&amp;rsquo;s auto-configured ChatClient.Builder. An agent built from that builder receives the applicable AGENTS.md files with no extra code, so the starter needed zero changes.&lt;/p&gt;
-&lt;p&gt;The interesting part was giving each subagent its own instructions. The &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;example&lt;/a&gt; builds a small release graph. An &amp;ldquo;implement&amp;rdquo; subagent describes a change in a &amp;ldquo;service&amp;rdquo; workspace. A transform turns its answer into a release-notes request, and a &amp;ldquo;document&amp;rdquo; subagent writes the notes in a &amp;ldquo;docs&amp;rdquo; workspace. Each workspace has its own AGENTS.md:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;spring-ai-agents-md-spring-ai-agent/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  # shared by every agent
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── workspaces/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── service/AGENTS.md      # rules for the &amp;#34;implement&amp;#34; subagent
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── docs/AGENTS.md         # rules for the &amp;#34;document&amp;#34; subagent
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── review/AGENTS.md       # rules for the review agent
+&lt;p&gt;The interesting part was giving each subagent its own instructions. The &lt;a href="https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent" class="external-link" target="_blank" rel="noopener"&gt;example&lt;/a&gt; builds a small release graph. An &amp;ldquo;implement&amp;rdquo; subagent describes a change in a &amp;ldquo;service&amp;rdquo; workspace. A transform turns its answer into a release-notes request, and a &amp;ldquo;document&amp;rdquo; subagent writes the notes in a &amp;ldquo;docs&amp;rdquo; workspace. Each workspace has its own AGENTS.md:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;spring-ai-agents-md-spring-ai-agent/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;├── AGENTS.md # shared by every agent
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;└── workspaces/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── service/AGENTS.md # rules for the &amp;#34;implement&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── docs/AGENTS.md # rules for the &amp;#34;document&amp;#34; subagent
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └── review/AGENTS.md # rules for the review agent
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The rules are deliberately easy to check. The service workspace says:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-markdown&#34; data-lang=&#34;markdown&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#000080;font-weight:bold&#34;&gt;# Service workspace
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Begin every answer with the exact text &lt;span style=&#34;color:#4070a0&#34;&gt;`[service]`&lt;/span&gt;.
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;-&lt;/span&gt; Describe the change as Java 17 code that follows Spring Boot conventions.
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-markdown" data-lang="markdown"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#000080;font-weight:bold"&gt;# Service workspace
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;-&lt;/span&gt; Begin every answer with the exact text &lt;span style="color:#4070a0"&gt;`[service]`&lt;/span&gt;.
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;-&lt;/span&gt; Describe the change as Java 17 code that follows Spring Boot conventions.
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Spring AI Agent puts each run&amp;rsquo;s ExecutionContext into the advisor context, and runs can carry typed attributes. The starter already has an extension point for deciding which directory a request targets, AgentsMdTargetPathResolver. Connecting the two took a few lines:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;static&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;final&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;Path&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;WORKSPACE&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;AttributeKey.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;agentsMdWorkspace&amp;#34;&lt;/span&gt;,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;class&lt;/span&gt;);&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;agentsMdTargetPathResolver&lt;/span&gt;()&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;AgentsMdTargetPathResolver&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;new&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;DefaultAgentsMdTargetPathResolver(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(System.&lt;span style=&#34;color:#4070a0&#34;&gt;getProperty&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;user.dir&amp;#34;&lt;/span&gt;)));&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(request)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;ExecutionContext&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ExecutionContext.&lt;span style=&#34;color:#4070a0&#34;&gt;from&lt;/span&gt;(request.&lt;span style=&#34;color:#4070a0&#34;&gt;context&lt;/span&gt;());&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;Path&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;context.&lt;span style=&#34;color:#4070a0&#34;&gt;getAttribute&lt;/span&gt;(WORKSPACE)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;        &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;!=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;null&lt;/span&gt;)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;?&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;workspace&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;:&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;fallback.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(request);&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;};&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;implementer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ChatClientAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(chatClientBuilder.&lt;span style=&#34;color:#4070a0&#34;&gt;clone&lt;/span&gt;().&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;())&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;attribute&lt;/span&gt;(WORKSPACE,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;(context)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;-&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/service&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-java" data-lang="java"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;static&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;final&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;AttributeKey&lt;span style="color:#666"&gt;&amp;lt;&lt;/span&gt;Path&lt;span style="color:#666"&gt;&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;WORKSPACE&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;AttributeKey.&lt;span style="color:#4070a0"&gt;of&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;agentsMdWorkspace&amp;#34;&lt;/span&gt;,&lt;span style="color:#bbb"&gt; &lt;/span&gt;Path.&lt;span style="color:#4070a0"&gt;class&lt;/span&gt;);&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#555;font-weight:bold"&gt;@Bean&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;AgentsMdTargetPathResolver&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#06287e"&gt;agentsMdTargetPathResolver&lt;/span&gt;()&lt;span style="color:#bbb"&gt; &lt;/span&gt;{&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;AgentsMdTargetPathResolver&lt;span style="color:#bbb"&gt; &lt;/span&gt;fallback&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;new&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;DefaultAgentsMdTargetPathResolver(Path.&lt;span style="color:#4070a0"&gt;of&lt;/span&gt;(System.&lt;span style="color:#4070a0"&gt;getProperty&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;user.dir&amp;#34;&lt;/span&gt;)));&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;return&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;(request)&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;-&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;{&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;ExecutionContext&lt;span style="color:#bbb"&gt; &lt;/span&gt;context&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;ExecutionContext.&lt;span style="color:#4070a0"&gt;from&lt;/span&gt;(request.&lt;span style="color:#4070a0"&gt;context&lt;/span&gt;());&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;Path&lt;span style="color:#bbb"&gt; &lt;/span&gt;workspace&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;(context&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;!=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;null&lt;/span&gt;)&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;?&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;context.&lt;span style="color:#4070a0"&gt;getAttribute&lt;/span&gt;(WORKSPACE)&lt;span style="color:#bbb"&gt; &lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;null&lt;/span&gt;;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;return&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;(workspace&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;!=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;null&lt;/span&gt;)&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;?&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;workspace&lt;span style="color:#bbb"&gt; &lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;fallback.&lt;span style="color:#4070a0"&gt;resolve&lt;/span&gt;(request);&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;};&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;}&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Agent&lt;span style="color:#666"&gt;&amp;lt;&lt;/span&gt;String,&lt;span style="color:#bbb"&gt; &lt;/span&gt;String&lt;span style="color:#666"&gt;&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;implementer&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;ChatClientAgent.&lt;span style="color:#4070a0"&gt;builder&lt;/span&gt;(chatClientBuilder.&lt;span style="color:#4070a0"&gt;clone&lt;/span&gt;().&lt;span style="color:#4070a0"&gt;build&lt;/span&gt;())&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;attribute&lt;/span&gt;(WORKSPACE,&lt;span style="color:#bbb"&gt; &lt;/span&gt;(context)&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;-&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;Path.&lt;span style="color:#4070a0"&gt;of&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;workspaces/service&amp;#34;&lt;/span&gt;))&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;build&lt;/span&gt;();&lt;span style="color:#bbb"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I was happy to find that Spring AI Agent&amp;rsquo;s own tests include an advisor that reads the run&amp;rsquo;s context the same way. This is the pattern the project intends, and I did not have to invent anything.&lt;/p&gt;
 &lt;p&gt;One more detail made me smile. The injected AGENTS.md block lives only in the system message sent to the model. Spring AI Agent keeps instructions out of the run&amp;rsquo;s conversation, so the instructions are never copied into the history that subagents inherit or that a session would persist.&lt;/p&gt;
-&lt;h3 id=&#34;how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
-  How do I use AGENTS.md with a ModelGraphAgent?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-use-agentsmd-with-a-modelgraphagent&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="how-do-i-use-agentsmd-with-a-modelgraphagent"&gt;
+How do I use AGENTS.md with a ModelGraphAgent?
+&lt;a class="heading-link" href="#how-do-i-use-agentsmd-with-a-modelgraphagent"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;A ModelGraphAgent calls its ChatModel directly, without a ChatClient, so the advisor never sees its requests. Spring AI Agent treats instructions as part of the agent and sends them as the system message on every model call. That gave me a second approach: resolve the documents once and pass them in.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;String&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;instructions&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;agentsMdResolver.&lt;span style=&#34;color:#4070a0&#34;&gt;resolve&lt;/span&gt;(Path.&lt;span style=&#34;color:#4070a0&#34;&gt;of&lt;/span&gt;(&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;workspaces/review&amp;#34;&lt;/span&gt;))&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;toSystemPromptContext&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;Agent&lt;span style=&#34;color:#666&#34;&gt;&amp;lt;&lt;/span&gt;String,&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;String&lt;span style=&#34;color:#666&#34;&gt;&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;reviewer&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;ModelGraphAgent.&lt;span style=&#34;color:#4070a0&#34;&gt;builder&lt;/span&gt;(ToolCallLoop.&lt;span style=&#34;color:#4070a0&#34;&gt;create&lt;/span&gt;(),&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;chatModel)&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;instructions&lt;/span&gt;(instructions)&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-java" data-lang="java"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;String&lt;span style="color:#bbb"&gt; &lt;/span&gt;instructions&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;agentsMdResolver.&lt;span style="color:#4070a0"&gt;resolve&lt;/span&gt;(Path.&lt;span style="color:#4070a0"&gt;of&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;workspaces/review&amp;#34;&lt;/span&gt;))&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;toSystemPromptContext&lt;/span&gt;();&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;Agent&lt;span style="color:#666"&gt;&amp;lt;&lt;/span&gt;String,&lt;span style="color:#bbb"&gt; &lt;/span&gt;String&lt;span style="color:#666"&gt;&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;reviewer&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;ModelGraphAgent.&lt;span style="color:#4070a0"&gt;builder&lt;/span&gt;(ToolCallLoop.&lt;span style="color:#4070a0"&gt;create&lt;/span&gt;(),&lt;span style="color:#bbb"&gt; &lt;/span&gt;chatModel)&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;instructions&lt;/span&gt;(instructions)&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;build&lt;/span&gt;();&lt;span style="color:#bbb"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The trade-off is that the instructions are fixed when the agent is built. Edits to the files apply after a restart, and the advisor&amp;rsquo;s observations do not cover this agent. When you need per-run workspaces or live reload, use a ChatClientAgent.&lt;/p&gt;
 &lt;p&gt;The tests use Spring AI Agent&amp;rsquo;s ScriptedChatModel, so they need no model and no Docker. They check that each subagent receives its own workspace rules and never the other&amp;rsquo;s, for synchronous and streaming runs, and that the AGENTS.md block is sent on every tool round without being stored in the conversation.&lt;/p&gt;
-&lt;h2 id=&#34;then-i-tried-a-real-model&#34;&gt;
-  Then I tried a real model
-  &lt;a class=&#34;heading-link&#34; href=&#34;#then-i-tried-a-real-model&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="then-i-tried-a-real-model"&gt;
+Then I tried a real model
+&lt;a class="heading-link" href="#then-i-tried-a-real-model"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Scripted models prove the wiring. I also wanted to watch a real model follow the rules, so I ran the example against &lt;code&gt;qwen3.6:35b-mlx&lt;/code&gt; on Ollama.&lt;/p&gt;
 &lt;p&gt;The first answers came back empty. qwen3.6 is a thinking model, and its tokens were going to reasoning. Setting &lt;code&gt;spring.ai.ollama.chat.think=false&lt;/code&gt; fixed that.&lt;/p&gt;
@@ -130,230 +113,215 @@
 &lt;li&gt;&lt;strong&gt;A sentence in the root AGENTS.md&lt;/strong&gt; telling agents to ignore it inside the examples was never an option. Contributors&amp;rsquo; coding agents read that file, including the one I was working with on this change, and that sentence would tell them to skip the formatting and testing rules when editing example code.&lt;/li&gt;
 &lt;li&gt;&lt;strong&gt;&lt;code&gt;spring.ai.agents-md.max-depth&lt;/code&gt;&lt;/strong&gt; can stop discovery early, but it is a safety limit. It logs a warning and reports a depth-limit outcome on every request.&lt;/li&gt;
 &lt;/ul&gt;
-&lt;h3 id=&#34;how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
-  How do I stop AGENTS.md discovery at a directory?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-stop-agentsmd-discovery-at-a-directory&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="how-do-i-stop-agentsmd-discovery-at-a-directory"&gt;
+How do I stop AGENTS.md discovery at a directory?
+&lt;a class="heading-link" href="#how-do-i-stop-agentsmd-discovery-at-a-directory"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;The fix belonged in discovery, so I added &lt;code&gt;spring.ai.agents-md.boundary&lt;/code&gt;:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-properties&#34; data-lang=&#34;properties&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;spring.ai.agents-md.boundary&lt;/span&gt;&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;.&lt;/span&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-properties" data-lang="properties"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#4070a0"&gt;spring.ai.agents-md.boundary&lt;/span&gt;&lt;span style="color:#666"&gt;=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;.&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;It sets the directory where discovery stops, in place of the nearest .git directory. A relative path resolves against the working directory, targets outside the boundary use the classpath fallback, and leaving it unset changes nothing. With the boundary set to the example module, 3 of 3 runs followed the workspace rules without any request framing.&lt;/p&gt;
 &lt;p&gt;This one stuck with me. Asking a model to ignore some of its instructions is a weak way to decide which instructions apply, and the result changes from run to run. Deciding in code which documents reach the prompt makes the behavior predictable, and it keeps the root file useful for the people and agents it was written for.&lt;/p&gt;
-&lt;h2 id=&#34;a-ci-surprise&#34;&gt;
-  A CI surprise
-  &lt;a class=&#34;heading-link&#34; href=&#34;#a-ci-surprise&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="a-ci-surprise"&gt;
+A CI surprise
+&lt;a class="heading-link" href="#a-ci-surprise"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Spring AI Agent 0.8.0 needs Spring AI 2.1 and Spring Boot 4.2. The CI matrix passes &lt;code&gt;-Dspring-boot.version&lt;/code&gt; and &lt;code&gt;-Dspring-ai.version&lt;/code&gt; on the command line, and command-line properties override every module in the build. The new example would have been built against Spring AI 2.0, where Spring AI Agent cannot run, and six of its tests failed when I reproduced it locally.&lt;/p&gt;
 &lt;p&gt;The fix was to import the BOMs in that module under its own property names, which the matrix does not touch. As a side benefit, every matrix build now also confirms that the starter, built against that combination, runs on Spring AI 2.1.&lt;/p&gt;
-&lt;h2 id=&#34;cleaning-up-the-front-door&#34;&gt;
-  Cleaning up the front door
-  &lt;a class=&#34;heading-link&#34; href=&#34;#cleaning-up-the-front-door&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="cleaning-up-the-front-door"&gt;
+Cleaning up the front door
+&lt;a class="heading-link" href="#cleaning-up-the-front-door"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;The README had grown one section at a time. I rewrote it around what a reader is trying to do. It opens with what the starter does and a Quick Look you can copy, followed by what you get and a table of the examples. A diagram shows which files apply to a target:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-text&#34; data-lang=&#34;text&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;repository/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── .git/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── AGENTS.md                  ← applied first (broadest scope)
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;├── docs/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;│   └── AGENTS.md              ← not applied (sibling directory)
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;└── service/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    ├── AGENTS.md              ← applied last (closest scope, wins on conflict)
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    └── src/main/java/
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        └── Example.java       ← request target
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-text" data-lang="text"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;repository/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;├── .git/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;├── AGENTS.md ← applied first (broadest scope)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;├── docs/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;│ └── AGENTS.md ← not applied (sibling directory)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;└── service/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; ├── AGENTS.md ← applied last (closest scope, wins on conflict)
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └── src/main/java/
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; └── Example.java ← request target
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Choosing the target and creating the advisor yourself each have their own section now, along with a new &amp;ldquo;Use with Spring AI Agent&amp;rdquo; section. Build commands, the project structure, and the coverage rules moved to CONTRIBUTING.md, where contributors look for them. I also fixed a few stale facts and set up issue labels and repository topics so the project is easier to find and triage.&lt;/p&gt;
-&lt;h2 id=&#34;publishing-010&#34;&gt;
-  Publishing 0.1.0
-  &lt;a class=&#34;heading-link&#34; href=&#34;#publishing-010&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="publishing-010"&gt;
+Publishing 0.1.0
+&lt;a class="heading-link" href="#publishing-010"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;I wanted a version people could add to a project without cloning and building it. Publishing to Maven Central goes through the Spring AI Community release workflow, which uses the organization&amp;rsquo;s credentials and the org.springaicommunity namespace, so it has to wait for onboarding.&lt;/p&gt;
 &lt;p&gt;My first thought was GitHub Packages. GitHub Packages requires a personal access token even to read public Maven packages, which means every user would have to change their Maven settings. JitPack would change the coordinates, and everyone would have to change their dependency again later.&lt;/p&gt;
-&lt;p&gt;&lt;a href=&#34;https://github.com/cpage-pivotal&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Corby Page&lt;/a&gt; had already solved this. Before &lt;a href=&#34;https://github.com/spring-ai-community/spring-ai-acp-harness-client&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-acp-harness-client&lt;/a&gt; moved to the Spring AI Community, he published its early releases to a public Maven repository in Google Cloud Artifact Registry. Anyone can read from it without credentials. When the project moved, its first Maven Central release was a new version, which kept the two from colliding.&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://github.com/cpage-pivotal" class="external-link" target="_blank" rel="noopener"&gt;Corby Page&lt;/a&gt; had already solved this. Before &lt;a href="https://github.com/spring-ai-community/spring-ai-acp-harness-client" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-acp-harness-client&lt;/a&gt; moved to the Spring AI Community, he published its early releases to a public Maven repository in Google Cloud Artifact Registry. Anyone can read from it without credentials. When the project moved, its first Maven Central release was a new version, which kept the two from colliding.&lt;/p&gt;
 &lt;p&gt;I followed the same approach with my own Google Cloud project:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud services &lt;span style=&#34;color:#007020&#34;&gt;enable&lt;/span&gt; artifactregistry.googleapis.com --project PROJECT_ID
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories create maven-public --repository-format&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;maven &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 --project PROJECT_ID
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud artifacts repositories add-iam-policy-binding maven-public --location&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;us-central1 &lt;span style=&#34;color:#4070a0;font-weight:bold&#34;&gt;\
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;  --member&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;allUsers --role&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;roles/artifactregistry.reader --project PROJECT_ID
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;gcloud services &lt;span style="color:#007020"&gt;enable&lt;/span&gt; artifactregistry.googleapis.com --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;gcloud artifacts repositories create maven-public --repository-format&lt;span style="color:#666"&gt;=&lt;/span&gt;maven &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; --location&lt;span style="color:#666"&gt;=&lt;/span&gt;us-central1 --project PROJECT_ID
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;gcloud artifacts repositories add-iam-policy-binding maven-public --location&lt;span style="color:#666"&gt;=&lt;/span&gt;us-central1 &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; --member&lt;span style="color:#666"&gt;=&lt;/span&gt;allUsers --role&lt;span style="color:#666"&gt;=&lt;/span&gt;roles/artifactregistry.reader --project PROJECT_ID
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The build gained an artifact-registry profile that attaches source and Javadoc jars and deploys through Google&amp;rsquo;s Artifact Registry Maven wagon, using gcloud application-default credentials. The project ID is a required property, so no account details live in the repository, and the examples are never published:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-bash&#34; data-lang=&#34;bash&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;gcloud auth application-default login
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;./mvnw -Partifact-registry -Dartifact-registry.project&lt;span style=&#34;color:#666&#34;&gt;=&lt;/span&gt;PROJECT_ID clean deploy
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;gcloud auth application-default login
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;./mvnw -Partifact-registry -Dartifact-registry.project&lt;span style="color:#666"&gt;=&lt;/span&gt;PROJECT_ID clean deploy
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Then I checked the result the way a user would, and I learned something about my own machine. My &lt;code&gt;~/.m2/settings.xml&lt;/code&gt; sends every request through my Nexus server, so my first check reported that the starter&amp;rsquo;s POM was missing. Nexus did not have it, and the mirror hid the repository block I was trying to test. With an empty settings file and a throwaway local repository, a new project resolved the starter and all of its dependencies with no credentials.&lt;/p&gt;
-&lt;p&gt;After that came a signed v0.1.0 tag, the &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;GitHub release&lt;/a&gt;, and the main branch moving to 0.2.0-SNAPSHOT. When the project reaches Maven Central, it will start at 0.2.0 or later.&lt;/p&gt;
-&lt;h2 id=&#34;how-do-i-install-spring-ai-agents-md-010&#34;&gt;
-  How do I install spring-ai-agents-md 0.1.0?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#how-do-i-install-spring-ai-agents-md-010&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;p&gt;After that came a signed v0.1.0 tag, the &lt;a href="https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;GitHub release&lt;/a&gt;, and the main branch moving to 0.2.0-SNAPSHOT. When the project reaches Maven Central, it will start at 0.2.0 or later.&lt;/p&gt;
+&lt;h2 id="how-do-i-install-spring-ai-agents-md-010"&gt;
+How do I install spring-ai-agents-md 0.1.0?
+&lt;a class="heading-link" href="#how-do-i-install-spring-ai-agents-md-010"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;Add the repository and the starter:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repositories&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;repository&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;id&amp;gt;&lt;/span&gt;spring-ai-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/id&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;url&amp;gt;&lt;/span&gt;https://us-central1-maven.pkg.dev/dashaun-dev/maven-public&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/url&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repository&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/repositories&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;dependency&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;org.springaicommunity&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;spring-ai-starter-agents-md&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;0.1.0&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/dependency&amp;gt;&lt;/span&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-xml" data-lang="xml"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;id&amp;gt;&lt;/span&gt;spring-ai-agents-md&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/id&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;url&amp;gt;&lt;/span&gt;https://us-central1-maven.pkg.dev/dashaun-dev/maven-public&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/url&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/repository&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/repositories&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;dependency&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;org.springaicommunity&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;spring-ai-starter-agents-md&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;0.1.0&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/dependency&amp;gt;&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Build your ChatClient the way you normally would, and put an AGENTS.md next to your code:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-java&#34; data-lang=&#34;java&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#555;font-weight:bold&#34;&gt;@Bean&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;ChatClient&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;&lt;span style=&#34;color:#06287e&#34;&gt;chatClient&lt;/span&gt;(ChatClient.&lt;span style=&#34;color:#4070a0&#34;&gt;Builder&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder)&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;{&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#bbb&#34;&gt;    &lt;/span&gt;&lt;span style=&#34;color:#007020;font-weight:bold&#34;&gt;return&lt;/span&gt;&lt;span style=&#34;color:#bbb&#34;&gt; &lt;/span&gt;builder.&lt;span style=&#34;color:#4070a0&#34;&gt;build&lt;/span&gt;();&lt;span style=&#34;color:#bbb&#34;&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;}&lt;span style=&#34;color:#bbb&#34;&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-java" data-lang="java"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#555;font-weight:bold"&gt;@Bean&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;ChatClient&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#06287e"&gt;chatClient&lt;/span&gt;(ChatClient.&lt;span style="color:#4070a0"&gt;Builder&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;builder)&lt;span style="color:#bbb"&gt; &lt;/span&gt;{&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;return&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;builder.&lt;span style="color:#4070a0"&gt;build&lt;/span&gt;();&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;}&lt;span style="color:#bbb"&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;You need Java 17 or later, Spring Boot 4.1 or 4.2, and Spring AI 2.x. The APIs may change before 1.0.&lt;/p&gt;
-&lt;h2 id=&#34;whats-next&#34;&gt;
-  What&amp;rsquo;s next
-  &lt;a class=&#34;heading-link&#34; href=&#34;#whats-next&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="whats-next"&gt;
+What&amp;rsquo;s next
+&lt;a class="heading-link" href="#whats-next"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;p&gt;The next step is onboarding into the Spring AI Community and publishing to Maven Central. I would also like feedback from the Spring AI Agent team on the ModelGraphAgent approach, because a fixed instructions string is the part of this I am least sure about.&lt;/p&gt;
-&lt;p&gt;The part I keep coming back to is how little code the Spring AI Agent integration needed. Because both projects build on the same Spring AI extension points, an advisor I wrote months ago for plain ChatClient requests works inside agent graphs and subagents I never designed it for. If you are building agents with Spring AI, I would love for you to try it and &lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;tell me what breaks&lt;/a&gt;.&lt;/p&gt;
-&lt;h2 id=&#34;faq&#34;&gt;
-  FAQ
-  &lt;a class=&#34;heading-link&#34; href=&#34;#faq&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;p&gt;The part I keep coming back to is how little code the Spring AI Agent integration needed. Because both projects build on the same Spring AI extension points, an advisor I wrote months ago for plain ChatClient requests works inside agent graphs and subagents I never designed it for. If you are building agents with Spring AI, I would love for you to try it and &lt;a href="https://github.com/dashaun/spring-ai-agents-md/issues" class="external-link" target="_blank" rel="noopener"&gt;tell me what breaks&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id="faq"&gt;
+FAQ
+&lt;a class="heading-link" href="#faq"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
-&lt;h3 id=&#34;which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
-  Which versions of Spring Boot and Spring AI does spring-ai-agents-md support?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support"&gt;
+Which versions of Spring Boot and Spring AI does spring-ai-agents-md support?
+&lt;a class="heading-link" href="#which-versions-of-spring-boot-and-spring-ai-does-spring-ai-agents-md-support"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;It supports Spring Boot 4.1 and 4.2 with Spring AI 2.0 and 2.1, on Java 17 or later. CI tests nine combinations of those versions before every merge. The starter does not force a version on your application, so the versions your Spring Boot and Spring AI dependency management choose are the ones you get. The Spring AI Agent integration needs Spring AI 2.1 and Spring Boot 4.2, because Spring AI Agent 0.8.0 requires them.&lt;/p&gt;
-&lt;h3 id=&#34;does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
-  Does spring-ai-agents-md work with ModelGraphAgent?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#does-spring-ai-agents-md-work-with-modelgraphagent&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="does-spring-ai-agents-md-work-with-modelgraphagent"&gt;
+Does spring-ai-agents-md work with ModelGraphAgent?
+&lt;a class="heading-link" href="#does-spring-ai-agents-md-work-with-modelgraphagent"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;Yes, through the agent&amp;rsquo;s instructions instead of the advisor. A ModelGraphAgent calls its ChatModel without a ChatClient, so you resolve the AGENTS.md files with the starter&amp;rsquo;s resolver and pass the result to the agent&amp;rsquo;s instructions method. The instructions are fixed when the agent is built, so edits to the files apply after a restart. Use a ChatClientAgent when you need live reload or a different workspace for each run.&lt;/p&gt;
-&lt;h3 id=&#34;why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
-  Why is 0.1.0 on Artifact Registry instead of Maven Central?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#why-is-010-on-artifact-registry-instead-of-maven-central&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="why-is-010-on-artifact-registry-instead-of-maven-central"&gt;
+Why is 0.1.0 on Artifact Registry instead of Maven Central?
+&lt;a class="heading-link" href="#why-is-010-on-artifact-registry-instead-of-maven-central"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;Publishing to Maven Central happens through the Spring AI Community release workflow, which needs the project to be part of the organization first. Until then, releases go to a public Google Cloud Artifact Registry Maven repository that anyone can read without credentials. The first Maven Central release will use a later version number, so the two never collide.&lt;/p&gt;
-&lt;h3 id=&#34;does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
-  Does AGENTS.md content show up in logs or metrics?
-  &lt;a class=&#34;heading-link&#34; href=&#34;#does-agentsmd-content-show-up-in-logs-or-metrics&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h3 id="does-agentsmd-content-show-up-in-logs-or-metrics"&gt;
+Does AGENTS.md content show up in logs or metrics?
+&lt;a class="heading-link" href="#does-agentsmd-content-show-up-in-logs-or-metrics"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h3&gt;
 &lt;p&gt;No. The starter never writes AGENTS.md contents to logs, metrics, observation tags, events, or exception messages. At DEBUG level it logs only the selected resource location and the character count. Its Micrometer observation uses low-cardinality tags such as the number of documents and the resolution outcome.&lt;/p&gt;
-&lt;h2 id=&#34;links&#34;&gt;
-  Links
-  &lt;a class=&#34;heading-link&#34; href=&#34;#links&#34;&gt;
-    &lt;i class=&#34;fa-solid fa-link&#34; aria-hidden=&#34;true&#34; title=&#34;Link to heading&#34;&gt;&lt;/i&gt;
-    &lt;span class=&#34;sr-only&#34;&gt;Link to heading&lt;/span&gt;
-  &lt;/a&gt;
+&lt;h2 id="links"&gt;
+Links
+&lt;a class="heading-link" href="#links"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
 &lt;/h2&gt;
 &lt;ul&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;spring-ai-agents-md repository&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;0.1.0 release&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent example&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/dashaun/spring-ai-agents-md/issues/21&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Discovery boundary issue&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://github.com/spring-projects-experimental/spring-ai-agent&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI Agent&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/&#34; &gt;Spring AI + AGENTS.md Repository Steward&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://agents.md&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;AGENTS.md&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://aaif.io/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Agentic AI Foundation&lt;/a&gt;&lt;/li&gt;
-&lt;li&gt;&lt;a href=&#34;https://spring.io/projects/spring-ai&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Spring AI&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-</description>
-        </item>
-        
-        <item>
-            <title>My jgitver replacement</title>
-            <link>https://dashaun.com/posts/my-jgitver-replacement/</link>
-            <pubDate>Sun, 02 Feb 2025 18:47:07 -0600</pubDate>
-            <author>dashaun@dashaun.com (DaShaun Carter)</author>
-            <guid>https://dashaun.com/posts/my-jgitver-replacement/</guid>
-            <description>&lt;p&gt;I&amp;rsquo;ve been using &lt;code&gt;jgitver&lt;/code&gt; for a long time.  It has been embarrassing on multiple occasions because it&amp;rsquo;s unmaintained and hasn&amp;rsquo;t had a release in a very long time.  I like to use the latest and greatest as part of my &amp;ldquo;N-0&amp;rdquo; lifestyle.&lt;/p&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/spring-ai-agents-md" class="external-link" target="_blank" rel="noopener"&gt;spring-ai-agents-md repository&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/spring-ai-agents-md/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;0.1.0 release&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/spring-ai-agents-md/tree/main/examples/spring-ai-agents-md-spring-ai-agent" class="external-link" target="_blank" rel="noopener"&gt;Spring AI Agent example&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/spring-ai-agents-md/issues/21" class="external-link" target="_blank" rel="noopener"&gt;Discovery boundary issue&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/spring-projects-experimental/spring-ai-agent" class="external-link" target="_blank" rel="noopener"&gt;Spring AI Agent&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://dashaun.com/posts/spring-ai-meets-agents-md-repository-steward/" &gt;Spring AI + AGENTS.md Repository Steward&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://agents.md" class="external-link" target="_blank" rel="noopener"&gt;AGENTS.md&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://aaif.io/" class="external-link" target="_blank" rel="noopener"&gt;Agentic AI Foundation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://spring.io/projects/spring-ai" class="external-link" target="_blank" rel="noopener"&gt;Spring AI&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item><item><title>My jgitver replacement</title><link>https://dashaun.com/posts/my-jgitver-replacement/</link><pubDate>Sun, 02 Feb 2025 18:47:07 -0600</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/my-jgitver-replacement/</guid><description>&lt;p&gt;I&amp;rsquo;ve been using &lt;code&gt;jgitver&lt;/code&gt; for a long time. It has been embarrassing on multiple occasions because it&amp;rsquo;s unmaintained and hasn&amp;rsquo;t had a release in a very long time. I like to use the latest and greatest as part of my &amp;ldquo;N-0&amp;rdquo; lifestyle.&lt;/p&gt;
 &lt;p&gt;Today, I found my replacement.&lt;/p&gt;
-&lt;p&gt;&lt;a href=&#34;https://github.com/qoomon/maven-git-versioning-extension&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Maven Git Versioning Extension&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;&lt;a href="https://github.com/qoomon/maven-git-versioning-extension" class="external-link" target="_blank" rel="noopener"&gt;Maven Git Versioning Extension&lt;/a&gt;&lt;/p&gt;
 &lt;p&gt;Here is the config I&amp;rsquo;m using.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;configuration&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;xmlns=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;https://github.com/qoomon/maven-git-versioning-extension&amp;#34;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;               &lt;span style=&#34;color:#4070a0&#34;&gt;xmlns:xsi=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;http://www.w3.org/2001/XMLSchema-instance&amp;#34;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;               &lt;span style=&#34;color:#4070a0&#34;&gt;xsi:schemaLocation=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;https://github.com/qoomon/maven-git-versioning-extension https://qoomon.github.io/maven-git-versioning-extension/configuration-9.4.0.xsd&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;refs&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;considerTagsOnBranches=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;true&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;ref&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;type=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;tag&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#007020&#34;&gt;&amp;lt;![CDATA[v(?&amp;lt;version&amp;gt;.*)]]&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${ref.version}&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;ref&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;type=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;branch&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;(main|release.*)&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${describe.tag.version.major}.${describe.tag.version.minor}.${describe.tag.version.patch.next}-SNAPSHOT&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;ref&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;type=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;branch&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#007020&#34;&gt;&amp;lt;![CDATA[feature/(?&amp;lt;feature&amp;gt;.+)]]&amp;gt;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${describe.tag.version}-${ref.feature}-SNAPSHOT&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/refs&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;rev&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${commit}&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/rev&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/configuration&amp;gt;&lt;/span&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-xml" data-lang="xml"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;configuration&lt;/span&gt; &lt;span style="color:#4070a0"&gt;xmlns=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;https://github.com/qoomon/maven-git-versioning-extension&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#4070a0"&gt;xmlns:xsi=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;http://www.w3.org/2001/XMLSchema-instance&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#4070a0"&gt;xsi:schemaLocation=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;https://github.com/qoomon/maven-git-versioning-extension https://qoomon.github.io/maven-git-versioning-extension/configuration-9.4.0.xsd&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;refs&lt;/span&gt; &lt;span style="color:#4070a0"&gt;considerTagsOnBranches=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;true&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;ref&lt;/span&gt; &lt;span style="color:#4070a0"&gt;type=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;tag&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;&lt;span style="color:#007020"&gt;&amp;lt;![CDATA[v(?&amp;lt;version&amp;gt;.*)]]&amp;gt;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${ref.version}&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;ref&lt;/span&gt; &lt;span style="color:#4070a0"&gt;type=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;branch&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;(main|release.*)&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${describe.tag.version.major}.${describe.tag.version.minor}.${describe.tag.version.patch.next}-SNAPSHOT&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;ref&lt;/span&gt; &lt;span style="color:#4070a0"&gt;type=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;branch&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;pattern&amp;gt;&lt;/span&gt;&lt;span style="color:#007020"&gt;&amp;lt;![CDATA[feature/(?&amp;lt;feature&amp;gt;.+)]]&amp;gt;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/pattern&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${describe.tag.version}-${ref.feature}-SNAPSHOT&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/ref&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/refs&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;rev&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;${commit}&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/rev&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/configuration&amp;gt;&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I use another Maven extension as well:&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-xml&#34; data-lang=&#34;xml&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;extensions&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;xmlns=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;http://maven.apache.org/EXTENSIONS/1.0.0&amp;#34;&lt;/span&gt; &lt;span style=&#34;color:#4070a0&#34;&gt;xmlns:xsi=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;http://www.w3.org/2001/XMLSchema-instance&amp;#34;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;            &lt;span style=&#34;color:#4070a0&#34;&gt;xsi:schemaLocation=&lt;/span&gt;&lt;span style=&#34;color:#4070a0&#34;&gt;&amp;#34;http://maven.apache.org/EXTENSIONS/1.0.0 http://maven.apache.org/xsd/core-extensions-1.0.0.xsd&amp;#34;&lt;/span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;extension&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;me.qoomon&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;maven-git-versioning-extension&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;9.8.1&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/extension&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;extension&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;kr.motd.maven&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;os-maven-plugin&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;        &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;version&amp;gt;&lt;/span&gt;1.7.0&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;    &lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/extension&amp;gt;&lt;/span&gt;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;&lt;span style=&#34;color:#062873;font-weight:bold&#34;&gt;&amp;lt;/extensions&amp;gt;&lt;/span&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-xml" data-lang="xml"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;extensions&lt;/span&gt; &lt;span style="color:#4070a0"&gt;xmlns=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;http://maven.apache.org/EXTENSIONS/1.0.0&amp;#34;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;xmlns:xsi=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;http://www.w3.org/2001/XMLSchema-instance&amp;#34;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#4070a0"&gt;xsi:schemaLocation=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;http://maven.apache.org/EXTENSIONS/1.0.0 http://maven.apache.org/xsd/core-extensions-1.0.0.xsd&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;extension&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;me.qoomon&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;maven-git-versioning-extension&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;9.8.1&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/extension&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;extension&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;groupId&amp;gt;&lt;/span&gt;kr.motd.maven&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/groupId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;artifactId&amp;gt;&lt;/span&gt;os-maven-plugin&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/artifactId&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;version&amp;gt;&lt;/span&gt;1.7.0&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/version&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/extension&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/extensions&amp;gt;&lt;/span&gt;
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;blockquote&gt;
 &lt;p&gt;The &lt;code&gt;os-maven-plugin&lt;/code&gt; gives me operating system and architecture info&lt;/p&gt;
 &lt;/blockquote&gt;
 &lt;p&gt;That combination is a nice way to generate versions from tags that includes additional meta data.&lt;/p&gt;
-&lt;div class=&#34;highlight&#34;&gt;&lt;pre tabindex=&#34;0&#34; style=&#34;background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;&#34;&gt;&lt;code class=&#34;language-txt&#34; data-lang=&#34;txt&#34;&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] Successfully built image &amp;#39;docker.io/dashaun/dev.dashaun.service.gateway:v0.0.24-aarch_64&amp;#39;
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] 
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] BUILD SUCCESS
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] Total time:  20.028 s
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] Finished at: 2025-02-02T20:06:02-06:00
-&lt;/span&gt;&lt;/span&gt;&lt;span style=&#34;display:flex;&#34;&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-txt" data-lang="txt"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] Successfully built image &amp;#39;docker.io/dashaun/dev.dashaun.service.gateway:v0.0.24-aarch_64&amp;#39;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO]
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] BUILD SUCCESS
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] Total time: 20.028 s
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] Finished at: 2025-02-02T20:06:02-06:00
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;[INFO] ------------------------------------------------------------------------
 &lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;blockquote&gt;
 &lt;p&gt;Example output from ./mvnw spring-boot:build-image&lt;/p&gt;
 &lt;/blockquote&gt;
-&lt;p&gt;Additionally, I like to use the &lt;a href=&#34;https://maven.apache.org/wrapper/&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;Maven Wrapper&lt;/a&gt; and a [SDKman])(&lt;a href=&#34;https://sdkman.io&#34;  class=&#34;external-link&#34; target=&#34;_blank&#34; rel=&#34;noopener&#34;&gt;https://sdkman.io&lt;/a&gt;) &lt;code&gt;.sdkmanrc&lt;/code&gt; file in my repositories.  I find that a good balanced developer experience with some declarative CICD.&lt;/p&gt;
-&lt;p&gt;I realize that I could replace the Maven Wrapper with another line in the .sdkmanrc file.  I choose to leave it this way for two primary reasons.&lt;/p&gt;
+&lt;p&gt;Additionally, I like to use the &lt;a href="https://maven.apache.org/wrapper/" class="external-link" target="_blank" rel="noopener"&gt;Maven Wrapper&lt;/a&gt; and a [SDKman])(&lt;a href="https://sdkman.io" class="external-link" target="_blank" rel="noopener"&gt;https://sdkman.io&lt;/a&gt;) &lt;code&gt;.sdkmanrc&lt;/code&gt; file in my repositories. I find that a good balanced developer experience with some declarative CICD.&lt;/p&gt;
+&lt;p&gt;I realize that I could replace the Maven Wrapper with another line in the .sdkmanrc file. I choose to leave it this way for two primary reasons.&lt;/p&gt;
 &lt;ol&gt;
-&lt;li&gt;I generate most of my projects at &lt;a href=&#34;ttps://start.spring.io&#34; &gt;start.spring.io&lt;/a&gt; which provides the Maven Wrapper for me.&lt;/li&gt;
+&lt;li&gt;I generate most of my projects at &lt;a href="ttps://start.spring.io" &gt;start.spring.io&lt;/a&gt; which provides the Maven Wrapper for me.&lt;/li&gt;
 &lt;li&gt;Because I&amp;rsquo;m using Maven Extensions, above, I need the .mvn directory anyway.&lt;/li&gt;
 &lt;/ol&gt;
-&lt;p&gt;What other things do you like to see in your repositories?&lt;/p&gt;
-</description>
-        </item>
-        
-    </channel>
-</rss>
+&lt;p&gt;What other things do you like to see in your repositories?&lt;/p&gt;</description></item></channel></rss>
