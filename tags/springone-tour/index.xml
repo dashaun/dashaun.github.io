@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Springone-Tour on DaShaun</title><link>https://dashaun.com/tags/springone-tour/</link><description>Recent content in Springone-Tour on DaShaun</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor><webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster><lastBuildDate>Thu, 17 Dec 2026 02:00:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/springone-tour/index.xml" rel="self" type="application/rss+xml"/><item><title>MuleSoft to Spring Boot with OpenRewrite, and When to Stop</title><link>https://dashaun.com/posts/mulesoft-to-spring-boot-openrewrite/</link><pubDate>Thu, 17 Dec 2026 02:00:00 -0600</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/mulesoft-to-spring-boot-openrewrite/</guid><description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; &lt;a href="https://github.com/dashaun/mule-to-spring-recipes" class="external-link" target="_blank" rel="noopener"&gt;mule-to-spring-recipes&lt;/a&gt; is a set of OpenRewrite recipes that turns a MuleSoft Mule 4 HTTP application into a Spring Boot 4 application built on the Spring Integration Java DSL. &lt;a href="https://github.com/dashaun/mulesoft-example" class="external-link" target="_blank" rel="noopener"&gt;mulesoft-example&lt;/a&gt; is a small Mule 4 application with contract tests that pass against both the Mule runtime and the migrated Spring Boot jar. I built both during SpringOne Tour in Salt Lake City, for a customer conversation about continuous remediation and continuous migration. The recipes could have been finished hours earlier, but every step showed me something else I could connect, and that is the part of this story I want to tell.&lt;/p&gt;
+&lt;h2 id="why-build-mulesoft-migration-recipes"&gt;
+Why build MuleSoft migration recipes?
+&lt;a class="heading-link" href="#why-build-mulesoft-migration-recipes"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;I am in Salt Lake City for SpringOne Tour with the team in the photo above, and all of this work happened during the event. I am showing it off there this morning.&lt;/p&gt;
+&lt;p&gt;I have helped customers migrate to Spring Boot with &lt;a href="https://github.com/spring-projects-experimental/spring-boot-migrator" class="external-link" target="_blank" rel="noopener"&gt;Spring Boot Migrator&lt;/a&gt;, and it includes a Mule to Spring Boot recipe. That project is experimental, its last commit was in December 2023, and most of its Mule support targets Mule 3. The conversation I was preparing for was about something bigger than one migration. Continuous remediation and continuous migration mean that the same automated recipes run against every repository in a portfolio, and run again every time the code changes, so an upgrade or a platform move stops being a one-time project.&lt;/p&gt;
+&lt;p&gt;OpenRewrite recipes fit that model well. They run through the &lt;a href="https://docs.openrewrite.org/reference/rewrite-maven-plugin" class="external-link" target="_blank" rel="noopener"&gt;rewrite-maven-plugin&lt;/a&gt; on one repository, or through Tanzu Spring Application Advisor across many, and the same recipe produces the same result every time. I wanted to show a customer what that looks like for MuleSoft, with real code they could run.&lt;/p&gt;
+&lt;h2 id="what-does-a-migrated-mule-flow-look-like"&gt;
+What does a migrated Mule flow look like?
+&lt;a class="heading-link" href="#what-does-a-migrated-mule-flow-look-like"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The &lt;a href="https://github.com/dashaun/mulesoft-example" class="external-link" target="_blank" rel="noopener"&gt;mulesoft-example&lt;/a&gt; repository is a Mule 4 &amp;ldquo;Hello World.&amp;rdquo; One flow listens for GET requests on /hello, logs a message, and returns JSON:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-xml" data-lang="xml"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;http:listener-config&lt;/span&gt; &lt;span style="color:#4070a0"&gt;name=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;HTTP_Listener_config&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;http:listener-connection&lt;/span&gt; &lt;span style="color:#4070a0"&gt;host=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;0.0.0.0&amp;#34;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;port=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;8081&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;/&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/http:listener-config&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;flow&lt;/span&gt; &lt;span style="color:#4070a0"&gt;name=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;hello-flow&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;http:listener&lt;/span&gt; &lt;span style="color:#4070a0"&gt;config-ref=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;HTTP_Listener_config&amp;#34;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;path=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;/hello&amp;#34;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;allowedMethods=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;GET&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;/&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;logger&lt;/span&gt; &lt;span style="color:#4070a0"&gt;level=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;INFO&amp;#34;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;message=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;Received request for /hello&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;/&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; &lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;set-payload&lt;/span&gt; &lt;span style="color:#4070a0"&gt;value=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#39;{&amp;#34;message&amp;#34;: &amp;#34;Hello from MuleSoft!&amp;#34;}&amp;#39;&lt;/span&gt; &lt;span style="color:#4070a0"&gt;mimeType=&lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;application/json&amp;#34;&lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;/&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;&amp;lt;/flow&amp;gt;&lt;/span&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The recipe turns that flow into a Spring Integration flow. Each Mule element becomes one step in the Java DSL, in the same order:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-java" data-lang="java"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#555;font-weight:bold"&gt;@Configuration&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;public&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;class&lt;/span&gt; &lt;span style="color:#0e84b5;font-weight:bold"&gt;MulesoftExampleIntegrationConfig&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;{&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#555;font-weight:bold"&gt;@Bean&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;public&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;IntegrationFlow&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#06287e"&gt;helloFlow&lt;/span&gt;()&lt;span style="color:#bbb"&gt; &lt;/span&gt;{&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#007020;font-weight:bold"&gt;return&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;IntegrationFlow&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;from&lt;/span&gt;(Http.&lt;span style="color:#4070a0"&gt;inboundGateway&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;/hello&amp;#34;&lt;/span&gt;)&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;requestMapping&lt;/span&gt;(mapping&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;-&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;mapping.&lt;span style="color:#4070a0"&gt;methods&lt;/span&gt;(HttpMethod.&lt;span style="color:#4070a0"&gt;GET&lt;/span&gt;)))&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;log&lt;/span&gt;(LoggingHandler.&lt;span style="color:#4070a0"&gt;Level&lt;/span&gt;.&lt;span style="color:#4070a0"&gt;INFO&lt;/span&gt;,&lt;span style="color:#bbb"&gt; &lt;/span&gt;message&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;-&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;Received request for /hello&amp;#34;&lt;/span&gt;)&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;handle&lt;/span&gt;((payload,&lt;span style="color:#bbb"&gt; &lt;/span&gt;headers)&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#666"&gt;-&amp;gt;&lt;/span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;Map.&lt;span style="color:#4070a0"&gt;of&lt;/span&gt;(&lt;span style="color:#4070a0"&gt;&amp;#34;message&amp;#34;&lt;/span&gt;,&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;Hello from MuleSoft!&amp;#34;&lt;/span&gt;))&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;.&lt;span style="color:#4070a0"&gt;get&lt;/span&gt;();&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;}&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;}&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;I chose Spring Integration over plain Spring MVC controllers because a Mule developer already thinks in flows. The generated code keeps that shape, so the people who wrote the original flow can read the new one. The pipeline also rewrites the pom.xml to inherit from Spring Boot 4.1.3, generates the application class and application.properties, and removes every Mule and MuleSoft dependency, plugin, and repository.&lt;/p&gt;
+&lt;h2 id="how-do-i-run-the-migration"&gt;
+How do I run the migration?
+&lt;a class="heading-link" href="#how-do-i-run-the-migration"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;From the root of a Mule 4 Maven project, with the recipe&amp;rsquo;s Maven repository available (the &lt;a href="https://github.com/dashaun/mule-to-spring-recipes#maven-repository-and-coordinates" class="external-link" target="_blank" rel="noopener"&gt;README&lt;/a&gt; has the details):&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;./mvnw org.openrewrite.maven:rewrite-maven-plugin:6.89.0:run &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; -Drewrite.activeRecipes&lt;span style="color:#666"&gt;=&lt;/span&gt;dev.dashaun.MuleToSpringBootPipeline &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; -Drewrite.recipeArtifactCoordinates&lt;span style="color:#666"&gt;=&lt;/span&gt;dev.dashaun:mule-to-spring-recipes:0.2.0
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;Anything the recipe cannot translate gets a &amp;ldquo;TODO: Manual review required&amp;rdquo; comment and a generated endpoint that throws an exception naming the Mule flow, so nothing fails silently. The Mule XML is deleted only when every flow migrated cleanly. Otherwise it stays in place for a developer to finish by hand.&lt;/p&gt;
+&lt;h2 id="how-do-you-know-the-migrated-application-still-works"&gt;
+How do you know the migrated application still works?
+&lt;a class="heading-link" href="#how-do-you-know-the-migrated-application-still-works"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;This is my favorite part of the companion repository. The end-to-end tests in mulesoft-example use only the JDK&amp;rsquo;s HttpClient, JUnit, and Testcontainers. They know nothing about Mule or Spring. When the tests start, they look in the target directory. A Mule application archive runs in a Mule Kernel container, and an executable jar runs in a plain JDK container. The same three tests, a 200 with a JSON content type, the expected greeting, and a 405 for POST, run against the application before and after the migration:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-bash" data-lang="bash"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;./mvnw clean verify -Pe2e
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;A contract test that does not care which runtime it is talking to is the simplest proof that a migration kept its promise. It is also the piece I would ask customers to copy first, before they run any recipe.&lt;/p&gt;
+&lt;h2 id="i-could-have-stopped-hours-ago"&gt;
+I could have stopped hours ago
+&lt;a class="heading-link" href="#i-could-have-stopped-hours-ago"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;The first version worked quickly. The Mule application built, the recipe ran, and the Spring Boot application answered /hello with the same JSON. That was enough for the conversation I was preparing for, and I kept going anyway.&lt;/p&gt;
+&lt;p&gt;The generated code was a plain Spring application, and I wanted it to look like a Mule flow, so I moved it to the Spring Integration Java DSL. Once that worked, I wanted people to be able to try it without cloning anything, so I published 0.1.0 to a public Maven repository and added it to Application Advisor&amp;rsquo;s mappings. Then I wanted the README to answer the questions people would actually search for.&lt;/p&gt;
+&lt;p&gt;Then I did the thing we recommend to every customer on this journey. A recipe that works on the sample you wrote it for has only proven that it works on that sample, so I found public Mule 4 repositories on GitHub and wrote a small script that migrates each one, builds it, starts it, and calls an endpoint. The first 10 repositories found five bugs. The recipe deleted Mule files it had not migrated. It treated literal payloads as DataWeave, missed port placeholders and base paths, and even scanned copies of flows that someone had committed in a target directory. Every one of those bugs would have hit a customer on their first real application.&lt;/p&gt;
+&lt;p&gt;After fixing them, I looked at Spring Boot Migrator again and asked which of its Mule translators would be easy to bring over. Five of them were: flow references and sub-flows, outbound HTTP requests, variables, for-each loops, and choice routers. Porting them was fun and easier than I expected, because the recipe already had a place for each new element to go. For choice, I went a step further than the original and translated simple conditions instead of leaving every one as a TODO.&lt;/p&gt;
+&lt;p&gt;A second set of 17 projects, and a rerun of the first 10 with the new translators, found four more problems. MUnit, MuleSoft&amp;rsquo;s test framework, stayed in the pom and failed the build, because the recipe removed only one of MuleSoft&amp;rsquo;s two Maven group prefixes.&lt;/p&gt;
+&lt;p&gt;The next two taught me something. My unit tests compile the generated code against small stand-ins for the Spring Integration API, and those tests passed. Building the migrated projects against the real library showed that one generated method call no longer exists, and that my new code dropped the payload when a flow ended with a logger. The tests were checking the shape of the code, and only a real build checked that it was correct.&lt;/p&gt;
+&lt;p&gt;Another project failed at startup because its pom pinned an old SLF4J version under the same property name Spring Boot uses, so the recipe now flags those properties for review.&lt;/p&gt;
+&lt;p&gt;Ten of those 17 projects never reached the recipe at all, because Maven could not download their MuleSoft dependencies. My Maven builds go through a Nexus repository manager, and it turned out that MuleSoft&amp;rsquo;s public repository and the Anypoint Exchange Maven endpoint serve most connectors without credentials. Two new proxies in Nexus let four of those projects build. Then I released 0.2.0, ran the demo again from a clean checkout, and sat down to write this post.&lt;/p&gt;
+&lt;p&gt;Every one of those steps connected to the one before it, and every one made the recipes better. That is exactly why it was hard to stop. There was never a moment when the work felt finished, only a moment when I noticed I had been having so much fun that the demo was the next morning. Deciding what done looks like before you start is good advice for any migration project. This time I learned how hard it is to follow when every step rewards you with something new to connect.&lt;/p&gt;
+&lt;h2 id="what-did-testing-on-real-repositories-teach-me"&gt;
+What did testing on real repositories teach me?
+&lt;a class="heading-link" href="#what-did-testing-on-real-repositories-teach-me"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Across both sets, I tried 27 Mule 4 projects. With 0.2.0, 21 of them migrate and build, and 20 of those start. The one that builds but does not start is the project with the flagged SLF4J property, which is waiting for a person to decide. Endpoints that use something the recipe does not translate yet answer with the generated manual-review stub, which is the behavior I wanted. The other six projects could not be built at all, because they need private Anypoint Exchange assets, depend on assets that were never published, or are templates with placeholders such as ORG_ID_TOKEN in place of real coordinates.&lt;/p&gt;
+&lt;p&gt;The results matter less than the habit. Writing a recipe is the easy part. Running it against a broad set of real projects, building them, starting them, and calling them is where you find out what the recipe really does. If you are planning continuous migration in your own organization, start with your own repositories, and keep a list of the ones that break your recipes. They are the best test suite you will ever have.&lt;/p&gt;
+&lt;h2 id="can-this-approach-work-for-frameworks-other-than-mulesoft"&gt;
+Can this approach work for frameworks other than MuleSoft?
+&lt;a class="heading-link" href="#can-this-approach-work-for-frameworks-other-than-mulesoft"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Yes, and I think that is the most useful idea in this project. The structure is simple: one scanning recipe reads the old framework&amp;rsquo;s configuration and generates Spring code, and a few declarative recipes rewrite the build. The same structure works for moving off other third-party open source frameworks, and it works especially well for a company&amp;rsquo;s own internal libraries and frameworks. The team that owns an internal framework already knows every pattern its users depend on, which is exactly the knowledge a recipe needs.&lt;/p&gt;
+&lt;h2 id="is-mule-to-spring-recipes-maintained"&gt;
+Is mule-to-spring-recipes maintained?
+&lt;a class="heading-link" href="#is-mule-to-spring-recipes-maintained"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;No. I built it for a customer engagement and I am sharing it as a reference, so issues and pull requests may go unanswered. If it helps you, fork it and make it your own. The README says the same thing at the top, so nobody depends on it by accident.&lt;/p&gt;
+&lt;h2 id="faq"&gt;
+FAQ
+&lt;a class="heading-link" href="#faq"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;h3 id="can-openrewrite-migrate-mulesoft-applications-to-spring-boot"&gt;
+Can OpenRewrite migrate MuleSoft applications to Spring Boot?
+&lt;a class="heading-link" href="#can-openrewrite-migrate-mulesoft-applications-to-spring-boot"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Yes, for the parts a recipe can translate with confidence. mule-to-spring-recipes handles HTTP listeners, loggers, payloads, static DataWeave, variables, flow references, outbound HTTP requests, for-each loops, and choice routers. Everything else gets a manual-review TODO, and the original Mule XML stays in place until every flow has migrated.&lt;/p&gt;
+&lt;h3 id="what-happens-to-dataweave-transformations"&gt;
+What happens to DataWeave transformations?
+&lt;a class="heading-link" href="#what-happens-to-dataweave-transformations"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Static DataWeave, such as a string or a flat JSON object, becomes a Java value. Complex DataWeave, with functions, mapping, or references to the payload, becomes a stub that keeps the original script in comments and returns a placeholder, so a developer can rewrite it in Java with the original logic in front of them.&lt;/p&gt;
+&lt;h3 id="do-i-need-tanzu-spring-application-advisor-to-run-the-recipes"&gt;
+Do I need Tanzu Spring Application Advisor to run the recipes?
+&lt;a class="heading-link" href="#do-i-need-tanzu-spring-application-advisor-to-run-the-recipes"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;No. The rewrite-maven-plugin runs them on any Mule 4 Maven project. Application Advisor adds the portfolio view, applying the same recipe across many repositories when it finds the Mule HTTP connector.&lt;/p&gt;
+&lt;h3 id="how-is-this-different-from-spring-boot-migrator"&gt;
+How is this different from Spring Boot Migrator?
+&lt;a class="heading-link" href="#how-is-this-different-from-spring-boot-migrator"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Spring Boot Migrator is an experimental Spring project with its own engine, and most of its Mule support targets Mule 3. mule-to-spring-recipes is a small set of standalone OpenRewrite recipes for Mule 4 and Spring Boot 4. Five of its translators are rewrites of Spring Boot Migrator translators for Mule 4.&lt;/p&gt;
+&lt;h2 id="links"&gt;
+Links
+&lt;a class="heading-link" href="#links"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/mule-to-spring-recipes" class="external-link" target="_blank" rel="noopener"&gt;mule-to-spring-recipes&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/mule-to-spring-recipes/releases/tag/v0.2.0" class="external-link" target="_blank" rel="noopener"&gt;0.2.0 release&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun/mulesoft-example" class="external-link" target="_blank" rel="noopener"&gt;mulesoft-example&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://docs.openrewrite.org/" class="external-link" target="_blank" rel="noopener"&gt;OpenRewrite&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://spring.io/projects/spring-integration" class="external-link" target="_blank" rel="noopener"&gt;Spring Integration&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/spring-projects-experimental/spring-boot-migrator" class="external-link" target="_blank" rel="noopener"&gt;Spring Boot Migrator&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://tomassetti.me/automatic-refactoring-with-spring-boot-migrator/" class="external-link" target="_blank" rel="noopener"&gt;Automatic Refactoring With Spring Boot Migrator&lt;/a&gt; by Gabriele Tomassetti&lt;/li&gt;
+&lt;/ul&gt;</description></item></channel></rss>
