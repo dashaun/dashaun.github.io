@@ -1,0 +1,81 @@
+<svg viewBox="0 0 880 460" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Comparison of SLSA Build Level 2 single-job workflow versus SLSA Build Level 3 isolated reusable workflow">
+  <rect width="880" height="460" rx="10" fill="#ffffff"/>
+
+  <!-- Header -->
+  <text x="28" y="34" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="16" font-weight="700" fill="#172238">SLSA Build Level 2 vs. SLSA Build Level 3 in GitHub Actions</text>
+  <text x="28" y="54" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" fill="#536074">Why moving from a single release job to isolated ephemeral runners matters</text>
+
+  <!-- LEFT PANEL: SLSA L2 -->
+  <rect x="24" y="72" width="330" height="364" rx="10" fill="#fff8f6" stroke="#d1242f" stroke-width="1.5"/>
+  <rect x="40" y="88" width="144" height="24" rx="5" fill="#ffebe9"/>
+  <text x="112" y="104" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#cf222e">SLSA Build Level 2</text>
+  <text x="40" y="132" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="12" fill="#536074">Workflow lives inside the app repo</text>
+
+  <!-- Single shared runner box -->
+  <rect x="40" y="148" width="298" height="218" rx="8" fill="#ffffff" stroke="#cf222e" stroke-width="1.5" stroke-dasharray="5 3"/>
+  <text x="54" y="169" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#cf222e">One shared runner job (release)</text>
+
+  <rect x="54" y="182" width="270" height="44" rx="6" fill="#f6f8fa" stroke="#536074" stroke-width="1.2"/>
+  <text x="189" y="201" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="600" fill="#172238">./mvnw clean verify + plugins</text>
+  <text x="189" y="218" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#536074">+ shared mutable Maven cache</text>
+
+  <rect x="54" y="238" width="270" height="52" rx="6" fill="#ffebe9" stroke="#cf222e" stroke-width="1.2"/>
+  <text x="189" y="258" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#cf222e">Same runner environment holds:</text>
+  <text x="189" y="276" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#172238">id-token: write  |  attestations: write</text>
+
+  <rect x="54" y="302" width="270" height="50" rx="6" fill="#f6f8fa" stroke="#536074" stroke-width="1.2"/>
+  <text x="189" y="322" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#172238">Attest + Nexus deploy + GH Release</text>
+  <text x="189" y="339" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#536074">contents: write + deploy secrets</text>
+
+  <text x="40" y="390" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" font-weight="600" fill="#cf222e">Risk:</text>
+  <text x="74" y="390" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" fill="#24292f">A compromised dependency or plugin can</text>
+  <text x="40" y="407" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" fill="#24292f">read the OIDC token and forge provenance, or</text>
+  <text x="40" y="424" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="11.5" fill="#24292f">a prior branch run can poison the Maven cache.</text>
+
+  <!-- RIGHT PANEL: SLSA L3 -->
+  <rect x="376" y="72" width="480" height="364" rx="10" fill="#f4f8fd" stroke="#1565c0" stroke-width="1.5"/>
+  <rect x="392" y="88" width="144" height="24" rx="5" fill="#dbeafe"/>
+  <text x="464" y="104" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11.5" font-weight="700" fill="#0d47a1">SLSA Build Level 3</text>
+  <text x="546" y="104" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#1565c0">dashaun-cloud/.github@v1 (immutable tag)</text>
+  <text x="392" y="132" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,sans-serif" font-size="12" fill="#536074">Four isolated GitHub-hosted runners, all actions pinned by 40-char SHA</text>
+
+  <!-- Job 1: build -->
+  <rect x="392" y="148" width="448" height="58" rx="7" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+  <rect x="402" y="158" width="70" height="22" rx="4" fill="#1565c0"/>
+  <text x="437" y="173" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#ffffff">1. build</text>
+  <text x="484" y="173" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#172238">contents: read ONLY  (no OIDC, no deploy secrets)</text>
+  <text x="402" y="195" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#536074">No Maven cache  |  Builds JAR + SBOM (+ Buildpacks OCI)  |  Outputs SHA-256</text>
+
+  <!-- Arrow 1->2 -->
+  <path d="M 616 206 V 222" stroke="#1565c0" stroke-width="1.8" fill="none"/>
+  <polygon points="611,218 621,218 616,224" fill="#1565c0"/>
+
+  <!-- Job 2: attest -->
+  <rect x="392" y="224" width="448" height="58" rx="7" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+  <rect x="402" y="234" width="76" height="22" rx="4" fill="#0d47a1"/>
+  <text x="440" y="249" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#ffffff">2. attest</text>
+  <text x="490" y="249" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#172238">id-token: write, attestations: write (no checkout)</text>
+  <text x="402" y="271" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#536074">Verifies JAR SHA-256  |  Signs SLSA provenance + CycloneDX SBOM via Sigstore</text>
+
+  <!-- Arrow 2->3 -->
+  <path d="M 616 282 V 298" stroke="#1565c0" stroke-width="1.8" fill="none"/>
+  <polygon points="611,294 621,294 616,300" fill="#1565c0"/>
+
+  <!-- Job 3: publish -->
+  <rect x="392" y="300" width="448" height="58" rx="7" fill="#ffffff" stroke="#1565c0" stroke-width="1.4"/>
+  <rect x="402" y="310" width="84" height="22" rx="4" fill="#1565c0"/>
+  <text x="444" y="325" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#ffffff">3. publish</text>
+  <text x="498" y="325" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="600" fill="#172238">contents: write  (no checkout, no OIDC signing)</text>
+  <text x="402" y="347" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#536074">JAR to private Nexus  |  SBOM/VEX/provenance to GH Release  |  Dependency-Track</text>
+
+  <!-- Arrow 3->4 -->
+  <path d="M 616 358 V 374" stroke="#1a7f37" stroke-width="1.8" fill="none"/>
+  <polygon points="611,370 621,370 616,376" fill="#1a7f37"/>
+
+  <!-- Job 4: verify -->
+  <rect x="392" y="376" width="448" height="48" rx="7" fill="#ecfdf5" stroke="#1a7f37" stroke-width="1.4"/>
+  <rect x="402" y="389" width="76" height="22" rx="4" fill="#1a7f37"/>
+  <text x="440" y="404" text-anchor="middle" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="11" font-weight="700" fill="#ffffff">4. verify</text>
+  <text x="490" y="397" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.8" font-weight="600" fill="#172238">Confirms no .jar on GH Release; fetches JAR from Nexus</text>
+  <text x="490" y="414" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="10.5" fill="#1a7f37">gh attestation verify --signer-workflow .../.github/.../slsa-maven-release.yml</text>
+</svg>

@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?><rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Spring-Modulith on DaShaun</title><link>https://dashaun.com/tags/spring-modulith/</link><description>Recent content in Spring-Modulith on DaShaun</description><generator>Hugo -- gohugo.io</generator><language>en-us</language><managingEditor>dashaun@dashaun.com (DaShaun Carter)</managingEditor><webMaster>dashaun@dashaun.com (DaShaun Carter)</webMaster><lastBuildDate>Fri, 18 Dec 2026 20:45:00 -0600</lastBuildDate><atom:link href="https://dashaun.com/tags/spring-modulith/index.xml" rel="self" type="application/rss+xml"/><item><title>SLSA Build Level 3 for a Spring Boot Software Factory</title><link>https://dashaun.com/posts/starting-a-software-factory-slsa-l3/</link><pubDate>Fri, 18 Dec 2026 20:45:00 -0600</pubDate><author>dashaun@dashaun.com (DaShaun Carter)</author><guid>https://dashaun.com/posts/starting-a-software-factory-slsa-l3/</guid><description>&lt;p&gt;&lt;strong&gt;The short version:&lt;/strong&gt; I&amp;rsquo;m building a Spring Boot and Cloud Foundry software factory behind &lt;a href="https://dashaun.cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun.cloud&lt;/a&gt;, and I wanted the supply-chain pieces working before I start cranking out apps. Every Maven repo in the &lt;a href="https://github.com/dashaun-cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud&lt;/a&gt; organization now builds through one central &lt;a href="https://slsa.dev/spec/v1.0/levels" class="external-link" target="_blank" rel="noopener"&gt;SLSA Build Level 3&lt;/a&gt; reusable workflow in &lt;a href="https://github.com/dashaun-cloud/.github" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud/.github&lt;/a&gt;. Public GitHub Releases carry only the CycloneDX SBOM, any VEX files, the Sigstore build provenance bundle, and checksums. The executable jars go privately to my homelab Nexus over Tailscale, and every SBOM gets uploaded to my self-hosted OWASP Dependency-Track instance with the NVD API v2 feed enabled for continuous CVE tracking. Three repositories already have verified SLSA Level 3 releases: &lt;a href="https://github.com/dashaun-cloud/dashaun-cloud-core" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud-core&lt;/a&gt;, &lt;a href="https://github.com/dashaun-cloud/advisor-cloud" class="external-link" target="_blank" rel="noopener"&gt;advisor-cloud&lt;/a&gt;, and &lt;a href="https://github.com/dashaun-cloud/sso-edge" class="external-link" target="_blank" rel="noopener"&gt;sso-edge&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id="why-start-a-software-factory"&gt;
+Why start a software factory?
+&lt;a class="heading-link" href="#why-start-a-software-factory"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Most conference demos show one Spring Boot app on one good afternoon. You run an upgrade, show zero CVEs on screen, and then the repo sits untouched until the next talk. The teams I work with live a very different life. They run fleets of apps across Spring Boot and Java versions, deal with new CVEs every week, restage buildpacks and stemcells, and have to prove where every jar running in production came from.&lt;/p&gt;
+&lt;p&gt;I wanted a real, running lab where I can practice all of those habits continuously instead of talking about them on slides. I want a software factory that builds every release with verifiable provenance, tracks every dependency in one central SBOM inventory, runs OpenRewrite and Application Advisor upgrades automatically, verifies deployments before anything merges, and writes the whole history into a live timeline.&lt;/p&gt;
+&lt;p&gt;I didn&amp;rsquo;t want to spin up twenty apps first and then go back to fix the release pipeline in twenty repositories. So I started with the factory plumbing itself: the site, the standards, the artifact storage, the CVE tracker, and the release workflow.&lt;/p&gt;
+&lt;h2 id="what-changed-on-dashauncloud"&gt;
+What changed on dashaun.cloud?
+&lt;a class="heading-link" href="#what-changed-on-dashauncloud"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Earlier this week, &lt;a href="https://dashaun.cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun.cloud&lt;/a&gt; was mostly a JBake site showing off my homelab architecture. Over the last few days I started turning it into the front door for the Software Factory.&lt;/p&gt;
+&lt;p&gt;First I cleaned up the site itself. I pre-rendered the JSON environment data right into the HTML so search engines and answer engines can read the architecture without running JavaScript, added JSON-LD metadata and an llms.txt file linking to the &lt;a href="https://github.com/dashaun-cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud&lt;/a&gt; GitHub organization, fixed up the topology layout, and moved the headings to IBM Plex Sans. An automated safety script still checks the sources and built output before every push so real IP addresses and internal hostnames never leak out.&lt;/p&gt;
+&lt;p&gt;Then I wrote down the engineering rules in &lt;a href="https://github.com/dashaun-cloud/.github" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud/.github&lt;/a&gt; so every repo and every coding agent works from the same playbook. &lt;a href="https://github.com/dashaun-cloud/.github/blob/main/AGENTS.md" class="external-link" target="_blank" rel="noopener"&gt;AGENTS.md&lt;/a&gt; sets the baseline: Java 25, Spring Boot 4.2, Spring Modulith for clean module boundaries, a CycloneDX SBOM embedded inside every jar at &lt;code&gt;META-INF/sbom/application.cdx.json&lt;/code&gt;, git.properties and build-info.properties exposed through Actuator, and the release workflow. &lt;a href="https://github.com/dashaun-cloud/.github/blob/main/PRODUCT.md" class="external-link" target="_blank" rel="noopener"&gt;PRODUCT.md&lt;/a&gt; maps out the domains: dashaun.cloud as the central Chronicle hub, dashaun.group as the first live showcase fleet, dashaun.cc as a conference sandbox, and dashaun.com for writing down what I learn along the way.&lt;/p&gt;
+&lt;p&gt;The first backend service for all of this is &lt;a href="https://github.com/dashaun-cloud/dashaun-cloud-core" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud-core&lt;/a&gt;, a Spring Modulith 2.2 app on Spring Boot 4.2 and Java 25. Its Chronicle module stores immutable release, upgrade, security, restage, feature, chaos, and launch events in PostgreSQL with typed JSONB payloads, and it takes signed GitHub webhooks so published releases show up on the timeline automatically.&lt;/p&gt;
+&lt;h2 id="why-i-deleted-my-first-release"&gt;
+Why I deleted my first release
+&lt;a class="heading-link" href="#why-i-deleted-my-first-release"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;My first release of dashaun-cloud-core (v0.1.0) went green on the first try. It generated the CycloneDX SBOM, signed build provenance with Sigstore, and created the GitHub Release. Then I looked at the release assets and saw the executable jar sitting right there for anyone on the internet to download.&lt;/p&gt;
+&lt;p&gt;I deleted that release. I want the SBOM, VEX files, and build provenance to be public so anyone can inspect what went into a build and verify the supply chain. I don&amp;rsquo;t want to publish my deployable jars publicly when I already run a private Sonatype Nexus repository manager in my homelab.&lt;/p&gt;
+&lt;p&gt;So I added a hosted maven-releases repository in Nexus with an ALLOW_ONCE write policy so released versions can&amp;rsquo;t be silently overwritten, put it at the front of my maven-public group, and created a dedicated ci-deploy user that can only browse, read, add, and edit in maven-releases, with no delete or admin rights.&lt;/p&gt;
+&lt;p&gt;To let GitHub-hosted runners reach my homelab Nexus, the workflow joins my tailnet with the Tailscale GitHub Action using an OAuth client scoped to &lt;code&gt;tag:ci&lt;/code&gt;, and a Tailscale ACL allows &lt;code&gt;tag:ci&lt;/code&gt; to reach only Nexus. Maven builds and tests the jar once, Sigstore attests that exact file, and then maven-deploy-plugin&amp;rsquo;s deploy-file goal uploads that exact jar and concrete POM to Nexus without repackaging. That last detail matters. If you run a second Maven package step during deploy, timestamps inside the jar change, the SHA-256 changes, and your Sigstore attestation no longer matches the jar in Nexus.&lt;/p&gt;
+&lt;h2 id="what-is-the-difference-between-slsa-build-level-2-and-level-3"&gt;
+What is the difference between SLSA Build Level 2 and Level 3?
+&lt;a class="heading-link" href="#what-is-the-difference-between-slsa-build-level-2-and-level-3"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Once that single workflow in dashaun-cloud-core was uploading jars to Nexus and signing provenance with Sigstore, I was at &lt;strong&gt;SLSA Build Level 2&lt;/strong&gt;. At Level 2, a hosted build platform runs the build and signs provenance tying the artifact digest to the repository and workflow run. That already beats building on a laptop and uploading files by hand, and it led straight to the next question: what does it take to reach &lt;strong&gt;SLSA Build Level 3&lt;/strong&gt;?&lt;/p&gt;
+&lt;p&gt;The big difference is isolation. In my Level 2 workflow, &lt;code&gt;./mvnw clean verify&lt;/code&gt; ran on the same runner that held &lt;code&gt;id-token: write&lt;/code&gt;, &lt;code&gt;attestations: write&lt;/code&gt;, and my Nexus credentials. Every Maven plugin, test, and transitive build dependency ran in the same environment as the signing token. A bad plugin could grab the GitHub OIDC token and sign valid provenance for a tampered jar. On top of that, the workflow lived inside the app repo itself, so anyone who could push to that repo could change how releases get built and signed. Turning on a shared Maven cache also meant an earlier branch build could leave poisoned artifacts in cache for a release build. SLSA Build Level 3 fixes that by separating the build from the signing platform so provenance can&amp;rsquo;t be forged even if something inside the build goes wrong.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://dashaun.com/posts/starting-a-software-factory-slsa-l3/images/slsa-l2-vs-l3.svg" alt="Comparison of SLSA Build Level 2 single-job workflow versus SLSA Build Level 3 isolated reusable workflow"&gt;&lt;/p&gt;
+&lt;h2 id="how-does-the-slsa-level-3-workflow-work"&gt;
+How does the SLSA Level 3 workflow work?
+&lt;a class="heading-link" href="#how-does-the-slsa-level-3-workflow-work"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Moving the whole organization from Level 2 to Level 3 came down to five changes in one central reusable workflow, &lt;a href="https://github.com/dashaun-cloud/.github/blob/main/.github/workflows/slsa-maven-release.yml" class="external-link" target="_blank" rel="noopener"&gt;slsa-maven-release.yml&lt;/a&gt;, hosted in &lt;a href="https://github.com/dashaun-cloud/.github" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud/.github&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;1. Split the pipeline into four isolated jobs.&lt;/strong&gt;&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;The build job runs on a fresh GitHub-hosted runner with &lt;code&gt;contents: read&lt;/code&gt; as its only permission. It has no OIDC signing token, no attestation permissions, no release write access, and no Nexus deploy credentials. It runs Maven, checks that the CycloneDX SBOM matches &lt;code&gt;META-INF/sbom/application.cdx.json&lt;/code&gt; inside the jar, and hands off a short-lived workflow artifact plus the jar&amp;rsquo;s SHA-256.&lt;/li&gt;
+&lt;li&gt;The attest job runs on a separate runner and never checks out the app repo. It verifies the jar&amp;rsquo;s SHA-256 against the build output and runs actions/attest-build-provenance and actions/attest-sbom.&lt;/li&gt;
+&lt;li&gt;The publish job runs on a third runner with no repo checkout and no signing token. It joins Tailscale, pushes the attested jar to Nexus, publishes only the SBOM, VEX, provenance bundle, and SHA256SUMS to GitHub Releases, and sends the SBOM to Dependency-Track. For repos that also build a Cloud Native Buildpacks OCI image, dedicated publish-oci and attest-oci jobs push the image to GHCR and attest its digest separately.&lt;/li&gt;
+&lt;li&gt;The verify job checks that the public GitHub Release has zero jar files, downloads the jar back from Nexus over Tailscale, and runs &lt;code&gt;gh attestation verify&lt;/code&gt; against both attestations.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;&lt;strong&gt;2. Put the builder in its own repo and lock it down.&lt;/strong&gt; Every app repo now calls &lt;code&gt;dashaun-cloud/.github/.github/workflows/slsa-maven-release.yml@v1&lt;/code&gt; with inherited secrets. Because the reusable workflow owns the signing job, the Sigstore certificate binds the signer identity to dashaun-cloud/.github instead of the caller repo. I also added two GitHub rulesets on dashaun-cloud/.github with no bypass actors: protect-main prevents deleting or force-pushing main and requires signed commits, and immutable-release-tags prevents moving or deleting any &lt;code&gt;refs/tags/v*&lt;/code&gt; tag. When I improve the workflow later, I&amp;rsquo;ll cut v1.1 or v2 instead of moving v1.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;3. Drop the shared Maven cache and pin every action by SHA.&lt;/strong&gt; Every action in slsa-maven-release.yml is pinned to a full 40-character commit SHA instead of a floating tag like v4. I also removed &lt;code&gt;cache: maven&lt;/code&gt; from actions/setup-java so every release starts from a clean local repository and pulls fresh dependencies from my homelab Nexus mirror.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;4. Keep the caller workflow tiny.&lt;/strong&gt; Each repo only needs about 35 lines in .github/workflows/release.yml to get the whole Level 3 pipeline:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-yaml" data-lang="yaml"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;jobs&lt;/span&gt;:&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;release&lt;/span&gt;:&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;uses&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;dashaun-cloud/.github/.github/workflows/slsa-maven-release.yml@v1&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;permissions&lt;/span&gt;:&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;contents&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;write&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;id-token&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;write&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;attestations&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;write&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;packages&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;write&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;with&lt;/span&gt;:&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;tag&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;${{ inputs.tag || github.ref_name }}&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;java-version&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#4070a0"&gt;&amp;#34;25&amp;#34;&lt;/span&gt;&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;version-mode&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;git-extension&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;&lt;span style="color:#bbb"&gt; &lt;/span&gt;&lt;span style="color:#062873;font-weight:bold"&gt;secrets&lt;/span&gt;:&lt;span style="color:#bbb"&gt; &lt;/span&gt;inherit&lt;span style="color:#bbb"&gt;
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;The reusable workflow handles all three Maven versioning styles I use across repos: git-extension for maven-git-versioning-extension, revision for &lt;code&gt;-Drevision=...&lt;/code&gt; builds, and pinned for repos that keep the version hardcoded in pom.xml.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;5. Verify against the central signer workflow before deploying.&lt;/strong&gt; Provenance only helps if you actually check it. Each repo has a scripts/verify-provenance.sh script that downloads the jar from Nexus and verifies both attestations against the source repo and the central reusable workflow on GitHub-hosted runners:&lt;/p&gt;
+&lt;div class="highlight"&gt;&lt;pre tabindex="0" style="background-color:#f0f0f0;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"&gt;&lt;code class="language-sh" data-lang="sh"&gt;&lt;span style="display:flex;"&gt;&lt;span&gt;gh attestation verify dashaun-cloud-core-0.1.1.jar &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; --repo dashaun-cloud/dashaun-cloud-core &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; --signer-workflow dashaun-cloud/.github/.github/workflows/slsa-maven-release.yml &lt;span style="color:#4070a0;font-weight:bold"&gt;\
+&lt;/span&gt;&lt;/span&gt;&lt;/span&gt;&lt;span style="display:flex;"&gt;&lt;span&gt; --deny-self-hosted-runners
+&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;&lt;p&gt;A second check passes &lt;code&gt;--predicate-type https://cyclonedx.org/bom&lt;/code&gt; to confirm the CycloneDX SBOM attestation matches that exact jar digest too.&lt;/p&gt;
+&lt;h2 id="how-do-cyclonedx-sboms-and-dependency-track-track-cves"&gt;
+How do CycloneDX SBOMs and Dependency-Track track CVEs?
+&lt;a class="heading-link" href="#how-do-cyclonedx-sboms-and-dependency-track-track-cves"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Having a CycloneDX SBOM attached to a GitHub Release is great on release day, but a static JSON file won&amp;rsquo;t tap you on the shoulder when a new CVE drops three weeks later. That&amp;rsquo;s why every release in the Software Factory uploads its SBOM to my self-hosted &lt;a href="https://dependencytrack.org/" class="external-link" target="_blank" rel="noopener"&gt;OWASP Dependency-Track&lt;/a&gt; v5.2.3 instance at &lt;a href="https://dependencytrack.dashaun.cloud" class="external-link" target="_blank" rel="noopener"&gt;dependencytrack.dashaun.cloud&lt;/a&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;img src="https://dashaun.com/posts/starting-a-software-factory-slsa-l3/images/software-factory-release-flow.svg" alt="End-to-end Software Factory release, private artifact storage, public supply-chain metadata, and Dependency-Track CVE flow"&gt;&lt;/p&gt;
+&lt;p&gt;Dependency-Track runs in Docker Compose with PostgreSQL 17 behind a single-origin reverse proxy, and browser sign-in uses OIDC Authorization Code with PKCE. To keep vulnerability data current, I gave it an NVD API key via &lt;code&gt;DT_NVD_API_KEY&lt;/code&gt; so it pulls the National Vulnerability Database v2 feed on a schedule without running into anonymous rate limits.&lt;/p&gt;
+&lt;p&gt;During the publish job, the workflow posts the exact SBOM that matched &lt;code&gt;META-INF/sbom/application.cdx.json&lt;/code&gt; inside the jar to &lt;code&gt;/api/v1/bom&lt;/code&gt; using an organization-level &lt;code&gt;DTRACK_API_KEY&lt;/code&gt;. Dependency-Track creates or updates the project version, indexes every component, and continuously matches those components against new NVD CVE disclosures. Those findings will feed straight into dashaun-cloud-core so dashaun.cloud can show real time-to-safe numbers and CVEs avoided across the fleet.&lt;/p&gt;
+&lt;h2 id="which-repositories-have-verified-slsa-level-3-releases"&gt;
+Which repositories have verified SLSA Level 3 releases?
+&lt;a class="heading-link" href="#which-repositories-have-verified-slsa-level-3-releases"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;All three active Spring Boot repositories in &lt;a href="https://github.com/dashaun-cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud&lt;/a&gt; now have green SLSA Build Level 3 releases through slsa-maven-release.yml at v1, and I verified every jar locally after pulling it back from private Nexus:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Repository&lt;/th&gt;
+&lt;th&gt;SLSA L3 Tag&lt;/th&gt;
+&lt;th&gt;Private Nexus Artifact&lt;/th&gt;
+&lt;th&gt;Public Release Assets&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href="https://github.com/dashaun-cloud/dashaun-cloud-core/releases/tag/v0.1.1" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud-core&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;v0.1.1&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;cloud.dashaun:dashaun-cloud-core:0.1.1&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;App SBOM, provenance bundle, SHA256SUMS&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href="https://github.com/dashaun-cloud/advisor-cloud/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;advisor-cloud&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;v0.1.0&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;cloud.dashaun:advisor-cloud:0.1.0&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;App SBOM, provenance bundle, SHA256SUMS&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href="https://github.com/dashaun-cloud/sso-edge/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;sso-edge&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;v0.1.0&lt;/td&gt;
+&lt;td&gt;&lt;code&gt;ai.dashaun:sso-edge:0.1.0&lt;/code&gt; plus GHCR OCI image&lt;/td&gt;
+&lt;td&gt;App SBOM, buildpack SBOM, provenance bundle, SHA256SUMS&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;h2 id="things-that-bit-me"&gt;
+Things that bit me
+&lt;a class="heading-link" href="#things-that-bit-me"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Getting all three repos green turned up two practical surprises. The first v0.1.1 test run failed right at the end of the build job because xmllint isn&amp;rsquo;t installed on GitHub&amp;rsquo;s Ubuntu 26.04 runner image. Instead of apt-installing another tool in CI, I replaced that check with a 15-line Java file using the JDK&amp;rsquo;s built-in DocumentBuilderFactory. Liberica JDK is already on the runner, so it runs in a fraction of a second with zero extra dependencies.&lt;/p&gt;
+&lt;p&gt;The other surprise was how long sso-edge took to build: about ten minutes. Without a shared Maven cache, cold dependencies cross my home internet uplink from Nexus over Tailscale. On top of that, sso-edge also builds an OCI image with Cloud Native Buildpacks, and Paketo compiled the project a second time from source inside the builder container. I added a v1.1 item to &lt;a href="https://github.com/dashaun-cloud/.github/blob/main/TODO.md" class="external-link" target="_blank" rel="noopener"&gt;TODO.md&lt;/a&gt; to pass the already-built executable jar directly into &lt;code&gt;pack build --path&lt;/code&gt; so Paketo packages the exact verified jar without running Maven twice.&lt;/p&gt;
+&lt;h2 id="what-comes-next"&gt;
+What comes next?
+&lt;a class="heading-link" href="#what-comes-next"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;p&gt;Now that SLSA Build Level 3, private Nexus jars, and Dependency-Track NVD CVE tracking are proven across three repositories, any new Spring Boot app I add to the factory gets the same release pipeline in about 35 lines of YAML. Next I&amp;rsquo;m wiring advisor-cloud to run scheduled Application Advisor upgrades and Cloud Foundry verification deploys across the fleet, sending live release and security webhooks into dashaun-cloud-core, and putting the Chronicle timeline live on dashaun.cloud.&lt;/p&gt;
+&lt;h2 id="faq"&gt;
+FAQ
+&lt;a class="heading-link" href="#faq"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;h3 id="does-github-artifact-attestations-alone-give-you-slsa-build-level-3"&gt;
+Does GitHub Artifact Attestations alone give you SLSA Build Level 3?
+&lt;a class="heading-link" href="#does-github-artifact-attestations-alone-give-you-slsa-build-level-3"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;No. Adding actions/attest-build-provenance to a repository&amp;rsquo;s own build job gives you SLSA Build Level 2. Getting to SLSA Build Level 3 requires moving the build and signing into an isolated reusable workflow in a separate protected repo, separating the build job from the signing job so build scripts never share runner permissions with &lt;code&gt;id-token: write&lt;/code&gt;, dropping shared mutable caches, pinning actions by commit SHA, and checking &lt;code&gt;--signer-workflow&lt;/code&gt; at verification time.&lt;/p&gt;
+&lt;h3 id="why-publish-sboms-and-build-provenance-publicly-if-the-jar-is-private"&gt;
+Why publish SBOMs and build provenance publicly if the jar is private?
+&lt;a class="heading-link" href="#why-publish-sboms-and-build-provenance-publicly-if-the-jar-is-private"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;Public CycloneDX SBOMs, VEX files, and Sigstore provenance bundles let anyone see what dependencies went into a release and verify how it was built without publishing deployable binaries. When a deployment pipeline pulls the jar from private Nexus over Tailscale, it verifies the jar&amp;rsquo;s SHA-256 against those public Sigstore attestations before running &lt;code&gt;cf push&lt;/code&gt;.&lt;/p&gt;
+&lt;h3 id="why-use-an-nvd-api-key-with-owasp-dependency-track"&gt;
+Why use an NVD API key with OWASP Dependency-Track?
+&lt;a class="heading-link" href="#why-use-an-nvd-api-key-with-owasp-dependency-track"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;OWASP Dependency-Track v5 pulls CVE data from the NVD v2 REST API, where anonymous requests are tightly rate-limited. Passing a free NVD API key through &lt;code&gt;DT_NVD_API_KEY&lt;/code&gt; raises that limit so the initial mirror finishes cleanly and daily updates keep matching new CVEs against uploaded CycloneDX SBOMs.&lt;/p&gt;
+&lt;h3 id="can-you-move-the-v1-tag-on-the-reusable-workflow-repository-later"&gt;
+Can you move the v1 tag on the reusable workflow repository later?
+&lt;a class="heading-link" href="#can-you-move-the-v1-tag-on-the-reusable-workflow-repository-later"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h3&gt;
+&lt;p&gt;No. The immutable-release-tags ruleset on dashaun-cloud/.github blocks updates and deletions on &lt;code&gt;refs/tags/v*&lt;/code&gt; so anything pinned to v1 stays reproducible. Future workflow changes, like passing the pre-built jar to &lt;code&gt;pack build --path&lt;/code&gt;, will ship under a new tag such as v1.1 or v2.&lt;/p&gt;
+&lt;h2 id="links"&gt;
+Links
+&lt;a class="heading-link" href="#links"&gt;
+&lt;i class="fa-solid fa-link" aria-hidden="true" title="Link to heading"&gt;&lt;/i&gt;
+&lt;span class="sr-only"&gt;Link to heading&lt;/span&gt;
+&lt;/a&gt;
+&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href="https://dashaun.cloud" class="external-link" target="_blank" rel="noopener"&gt;dashaun.cloud&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun-cloud/.github" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud/.github&lt;/a&gt; and &lt;a href="https://github.com/dashaun-cloud/.github/blob/main/.github/workflows/slsa-maven-release.yml" class="external-link" target="_blank" rel="noopener"&gt;slsa-maven-release.yml&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun-cloud/dashaun-cloud-core/releases/tag/v0.1.1" class="external-link" target="_blank" rel="noopener"&gt;dashaun-cloud-core v0.1.1&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun-cloud/advisor-cloud/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;advisor-cloud v0.1.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://github.com/dashaun-cloud/sso-edge/releases/tag/v0.1.0" class="external-link" target="_blank" rel="noopener"&gt;sso-edge v0.1.0&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://slsa.dev/spec/v1.0/levels" class="external-link" target="_blank" rel="noopener"&gt;SLSA v1.0 Build Levels&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://docs.github.com/en/actions/security-for-github-actions/using-artifact-attestations" class="external-link" target="_blank" rel="noopener"&gt;GitHub Artifact Attestations&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://dependencytrack.org/" class="external-link" target="_blank" rel="noopener"&gt;OWASP Dependency-Track&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href="https://nvd.nist.gov/developers/request-an-api-key" class="external-link" target="_blank" rel="noopener"&gt;NVD API Key Request&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;</description></item></channel></rss>
